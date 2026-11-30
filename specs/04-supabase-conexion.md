@@ -1,6 +1,6 @@
 # SPEC 04 — Conexión de Supabase en la aplicación Next.js
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 03 (reutiliza `.env.example` y la convención de variables de entorno)
 > **Fecha:** 2026-11-30
 > **Objetivo:** Dejar la app Next.js conectada a un proyecto de Supabase mediante clientes de servidor y de navegador configurados, sin crear tablas ni cambiar ninguna pantalla.
@@ -69,17 +69,17 @@ Cada paso deja la app compilando.
 
 ## Criterios de aceptación
 
-- [ ] `package.json` incluye `@supabase/supabase-js` y `@supabase/ssr`.
-- [ ] `.env.example` lista `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` sin valores.
-- [ ] `.env` contiene ambos valores y `git status` no lo muestra como archivo a commitear.
-- [ ] Existen `lib/supabase/client.ts` y `lib/supabase/server.ts`, cada uno exporta `createClient`.
-- [ ] La comprobación de humo con el cliente de servidor termina sin error (`error === null`) contra el proyecto real.
-- [ ] La comprobación de humo con el cliente de navegador termina sin error en la consola del navegador.
-- [ ] `npm run lint` termina sin errores.
-- [ ] `npm run build` termina sin errores y genera las mismas rutas que antes.
-- [ ] `grep` de `service_role`, `sb_secret` y del valor de `SUPABASE_DB_PASSWORD` en `app/`, `components/` y `lib/` no devuelve resultados.
-- [ ] No se modificó ninguna pantalla ni `lib/session.tsx` / `lib/scores.ts`; la app se comporta igual que antes.
-- [ ] No se creó ninguna tabla, migración ni carpeta `supabase/`.
+- [x] `package.json` incluye `@supabase/supabase-js` y `@supabase/ssr`.
+- [x] `.env.example` lista `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` sin valores.
+- [x] `.env` contiene ambos valores y `git status` no lo muestra como archivo a commitear.
+- [x] Existen `lib/supabase/client.ts` y `lib/supabase/server.ts`, cada uno exporta `createClient`.
+- [x] La comprobación de humo con el cliente de servidor termina sin error (`error === null`) contra el proyecto real.
+- [x] La comprobación de humo con el cliente de navegador termina sin error en la consola del navegador.
+- [x] `npm run lint` termina sin errores.
+- [x] `npm run build` termina sin errores y genera las mismas rutas que antes.
+- [x] `grep` de `service_role`, `sb_secret` y del valor de `SUPABASE_DB_PASSWORD` en `app/`, `components/` y `lib/` no devuelve resultados.
+- [x] No se modificó ninguna pantalla ni `lib/session.tsx` / `lib/scores.ts`; la app se comporta igual que antes.
+- [x] No se creó ninguna tabla, migración ni carpeta `supabase/`.
 
 ## Decisiones tomadas y descartadas
 
