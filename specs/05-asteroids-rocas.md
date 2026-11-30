@@ -1,9 +1,9 @@
 # SPEC 05 — Juego Asteroids (ROCAS) integrado en el reproductor
 
-> **Estado:** Borrador
+> **Estado:** Aprobado
 > **Depende de:** SPEC 01 (rutas `/juegos/[id]/jugar`, `GamePlayer`, `lib/scores.ts`)
 > **Fecha:** 2026-11-30
-> **Objetivo:** Portar el Asteroids de `references/started-games/02-asteroids` a un motor TypeScript y montarlo dentro del reproductor de `/juegos/rocas/jugar`, usando el HUD, la pausa y el modal de fin de juego de la plataforma.
+> **Objetivo:** Portar el Asteroids de `references/started-games/02-asteroids` a un motor TypeScript y montarlo dentro del reproductor de `/juegos/asteroids/jugar`, usando el HUD, la pausa y el modal de fin de juego de la plataforma.
 
 ---
 
@@ -18,7 +18,8 @@ Hoy `GamePlayer` simula la partida de todos los juegos con una puntuación aleat
 - Motor del juego en TypeScript (`lib/asteroids/engine.ts`) portado de `game.js` con la misma jugabilidad: clases `Bullet`, `Asteroid`, `PowerUp`, `Ship`, `Particle`, tamaños de asteroide 1/2/3, power-up de triple disparo, invencibilidad al reaparecer, niveles (`3 + nivel` asteroides), 3 vidas, colisiones circulares y wrapping toroidal.
 - El motor recibe un `HTMLCanvasElement` y callbacks, y expone un control (`pause`, `resume`, `restart`, `end`, `destroy`). No toca `document`, no usa globals de módulo y limpia sus listeners y su `requestAnimationFrame` en `destroy()`.
 - Componente cliente `components/asteroids-screen.tsx` que monta el canvas (800×600 lógico, escalado por CSS al `.crt-screen` de aspecto 4:3) y gestiona el ciclo de vida del motor.
-- Integración en `GamePlayer`: cuando `game.id === "rocas"` se renderiza `AsteroidsScreen` en lugar de la arena simulada; el resto de juegos mantienen la simulación actual sin cambios.
+- Renombrar el `id` del juego de `"rocas"` a `"asteroids"` en `lib/games.ts` (la ruta `/juegos/[id]/jugar` se deriva del `id`, así que `/juegos/asteroids` y `/juegos/asteroids/jugar` sustituyen a las rutas `rocas`). El título visible `ROCAS` y la clase `cover-rocas` no cambian.
+- Integración en `GamePlayer`: cuando `game.id === "asteroids"` se renderiza `AsteroidsScreen` en lugar de la arena simulada; el resto de juegos mantienen la simulación actual sin cambios.
 - HUD de la plataforma alimentado por el motor: puntuación, vidas y nivel reales (hoy `vidas` es fijo y `nivel` se deriva de la puntuación). Se elimina el HUD dibujado en el canvas, salvo el indicador del power-up `3x` (ver Decisiones).
 - Botones existentes conectados al motor: PAUSA/REANUDAR (pausa el bucle), FIN (termina la partida), JUGAR DE NUEVO (reinicia el motor).
 - Fin de partida: al llegar a 0 vidas se abre el modal "FIN DEL JUEGO" existente con la puntuación real y `saveScore` (localStorage).
@@ -35,7 +36,7 @@ Hoy `GamePlayer` simula la partida de todos los juegos con una puntuación aleat
 - Guardar puntuaciones en Supabase ni cambios en `lib/scores.ts` o el Salón de la Fama.
 - Overlay "GAME OVER" y reinicio con `Espacio` del canvas original (los sustituye el modal de la plataforma).
 - Retoque visual (colores neón, `shadowBlur`) del canvas.
-- Mejoras de jugabilidad (OVNIs mencionados en la descripción de `rocas`, nuevos power-ups, dificultad).
+- Mejoras de jugabilidad (OVNIs mencionados en la descripción de ROCAS, nuevos power-ups, dificultad).
 - Tests automatizados (el proyecto no tiene framework de tests).
 
 ## Modelo de datos
@@ -84,12 +85,12 @@ Constantes del juego (tomadas literalmente de `game.js`): `W=800`, `H=600`, `RAD
 
 ## Plan de implementación
 
-Cada paso deja la app compilando y `/juegos/rocas/jugar` funcional.
+Cada paso deja la app compilando y `/juegos/asteroids/jugar` funcional.
 
 1. Leer en `node_modules/next/dist/docs/` lo relativo a Client Components, `useEffect`/refs y `cacheComponents` (ver `CLAUDE.md`). La página `jugar` ya envuelve el reproductor en `<Suspense>`; no cambia.
 2. Crear `lib/asteroids/engine.ts`: portar clases, estado y bucle de `game.js` a TypeScript dentro de `createAsteroids`, sustituyendo los globals por variables de la clausura y `document.getElementById` por el canvas recibido. Los listeners de teclado se registran en `window` y se quitan en `destroy()`. Emitir los callbacks cuando cambian puntuación, vidas, nivel y al terminar la partida. Eliminar el HUD y el overlay del canvas (conservar el indicador `3x`).
 3. Crear `components/asteroids-screen.tsx`: canvas 800×600 con CSS `width:100%; height:100%`, crea el motor en `useEffect`, lo destruye al desmontar (compatible con Strict Mode: doble montaje sin duplicar bucles o listeners) y traduce las props (`paused`, `runId`, `endSignal`) a llamadas al motor.
-4. Modificar `components/game-player.tsx`: cuando `game.id === "rocas"`, renderizar `AsteroidsScreen` dentro de `.crt-screen`, mantener el estado `score`, `lives` y `level` desde los callbacks, apagar el `setInterval` de puntuación simulada para ese juego y abrir el modal al recibir `onGameOver`. `JUGAR DE NUEVO` incrementa `runId`; `FIN` incrementa `endSignal`. El resto de juegos no cambia.
+4. Modificar `components/game-player.tsx`: cuando `game.id === "asteroids"`, renderizar `AsteroidsScreen` dentro de `.crt-screen`, mantener el estado `score`, `lives` y `level` desde los callbacks, apagar el `setInterval` de puntuación simulada para ese juego y abrir el modal al recibir `onGameOver`. `JUGAR DE NUEVO` incrementa `runId`; `FIN` incrementa `endSignal`. El resto de juegos no cambia.
 5. Ajustes menores: HUD con vidas reales (`"♥ ".repeat(lives)`), `preventDefault` de flechas y `Espacio` solo mientras el juego está montado y sin que el foco esté en el `<input>` del modal, y `prefers-reduced-motion` no aplica (no hay animaciones CSS nuevas).
 6. Pasada final: `npm run lint`, `npm run build`, verificación manual en navegador (Playwright MCP, capturas en `./playwright-sreenshots` según la memoria del proyecto) y comparación de la jugabilidad contra `references/started-games/02-asteroids/index.html`.
 
@@ -99,23 +100,25 @@ El diseño visual no cambia (se reutilizan `.crt`, `.hud-stat` y el modal); si h
 
 - [ ] `npm run lint` termina sin errores.
 - [ ] `npm run build` termina sin errores y genera las mismas rutas que antes.
-- [ ] `/juegos/rocas/jugar` muestra un canvas con la nave en el centro y 4 asteroides grandes, sin la arena simulada.
+- [ ] `/juegos/asteroids/jugar` muestra un canvas con la nave en el centro y 4 asteroides grandes, sin la arena simulada.
 - [ ] `←`/`→` rotan la nave, `↑` la propulsa (con llama) y `Espacio` dispara una bala; la página no hace scroll al pulsar `↑` o `Espacio`.
 - [ ] Destruir un asteroide grande, mediano y pequeño suma 20, 50 y 100 puntos y el HUD de la plataforma lo refleja; los grandes y medianos se dividen en dos de tamaño inferior.
 - [ ] Un choque con un asteroide resta una vida en el HUD y la nave reaparece tras 2 s con invencibilidad parpadeante.
 - [ ] Al limpiar todos los asteroides sube el nivel en el HUD y aparecen `3 + nivel` asteroides nuevos.
 - [ ] El power-up `3x` puede aparecer tras destruir asteroides, se recoge al tocarlo y dispara 3 balas durante 5 s con el contador visible en el canvas.
 - [ ] PAUSA detiene el movimiento y el tiempo del juego (los asteroides no se mueven) y REANUDAR continúa donde estaba; el texto "EN PAUSA" existente sigue apareciendo.
-- [ ] Al perder la tercera vida se abre el modal "FIN DEL JUEGO" con la puntuación real; GUARDAR PUNTUACIÓN escribe en `localStorage` (`av_scores`) con `game: "rocas"` y esa puntuación.
+- [ ] Al perder la tercera vida se abre el modal "FIN DEL JUEGO" con la puntuación real; GUARDAR PUNTUACIÓN escribe en `localStorage` (`av_scores`) con `game: "asteroids"` y esa puntuación.
 - [ ] FIN abre el modal con la puntuación actual; JUGAR DE NUEVO deja puntuación 0, 3 vidas y nivel 1 con un tablero nuevo, sin acelerar el juego (un solo bucle activo).
 - [ ] Salir de la pantalla (SALIR o navegación) y volver no deja listeners ni bucles duplicados (la velocidad del juego es la misma que en la primera visita).
-- [ ] La consola del navegador no muestra errores ni avisos de hidratación en `/juegos/rocas/jugar`.
+- [ ] La consola del navegador no muestra errores ni avisos de hidratación en `/juegos/asteroids/jugar`.
 - [ ] El resto de juegos (`/juegos/<otro id>/jugar`) sigue mostrando la arena simulada y la puntuación aleatoria como antes.
 - [ ] A 375 px de ancho la pantalla del juego no produce scroll horizontal y el canvas conserva la proporción 4:3.
 
 ## Decisiones tomadas y descartadas
 
-- **Sí:** solo `rocas` pasa a juego real; los otros 7 siguen simulados. Es el cambio mínimo y los siguientes juegos se enchufan después con el mismo patrón. (Decisión del usuario.)
+- **Sí:** solo `asteroids` pasa a juego real; los otros 7 siguen simulados. Es el cambio mínimo y los siguientes juegos se enchufan después con el mismo patrón. (Decisión del usuario.)
+- **Sí:** el `id` del juego pasa de `rocas` a `asteroids`, de modo que la ruta es `/juegos/asteroids/jugar`. (Decisión del usuario.) El título `ROCAS` se mantiene.
+- **No:** mantener `rocas` como alias o redirección; la app aún no está publicada y no hay enlaces externos que romper.
 - **No:** registro genérico de motores por id ahora. Con un solo juego real sería abstracción sin uso; se extrae al implementar el segundo.
 - **No:** reemplazar el reproductor para todos los juegos con "PRÓXIMAMENTE".
 - **Sí:** HUD de la plataforma alimentado por callbacks y botones de la plataforma controlando el motor. (Decisión del usuario.) Evita un HUD duplicado.
