@@ -1,6 +1,6 @@
 # SPEC 05 — Juego Asteroids (ROCAS) integrado en el reproductor
 
-> **Estado:** Aprobado
+> **Estado:** Borrador
 > **Depende de:** SPEC 01 (rutas `/juegos/[id]/jugar`, `GamePlayer`, `lib/scores.ts`)
 > **Fecha:** 2026-11-30
 > **Objetivo:** Portar el Asteroids de `references/started-games/02-asteroids` a un motor TypeScript y montarlo dentro del reproductor de `/juegos/rocas/jugar`, usando el HUD, la pausa y el modal de fin de juego de la plataforma.
