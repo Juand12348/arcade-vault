@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Leaderboard } from "@/components/leaderboard";
 import { AsteroidsScreen } from "@/components/asteroids-screen";
 import type { Game } from "@/lib/games";
-import { saveScore } from "@/lib/scores";
 import { useSession } from "@/lib/session";
+import { fetchLeaderboard } from "@/lib/supabase/fetch-leaderboard";
+import type { LeaderboardRow } from "@/lib/supabase/scores";
 import { submitScore } from "@/lib/supabase/submit-score";
 
 const LIVES = 3;
@@ -21,24 +23,27 @@ export function GamePlayer({ game }: { game: Game }) {
   const [saveError, setSaveError] = useState(false);
   // null = usar el nombre de la sesión (que se carga tras hidratar) o "INVITADO".
   const [edited, setEdited] = useState<string | null>(null);
-  // Solo Asteroids es un juego real: vidas y nivel vienen del motor.
-  const real = game.id === "asteroids";
   const [lives, setLives] = useState(LIVES);
   const [engineLevel, setEngineLevel] = useState(1);
   const [runId, setRunId] = useState(0);
   const [endSignal, setEndSignal] = useState(0);
 
   const name = edited ?? user?.name ?? "INVITADO";
-  const level = real ? engineLevel : 1 + Math.floor(score / 2500);
+  const level = engineLevel;
+
+  // null = cargando; se conservan las filas anteriores mientras se recarga tras guardar.
+  const [board, setBoard] = useState<{ rows: LeaderboardRow[]; error: boolean } | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
-    if (real || over || paused) return;
-    const t = setInterval(
-      () => setScore((s) => s + Math.floor(10 + Math.random() * 90)),
-      220,
-    );
-    return () => clearInterval(t);
-  }, [real, over, paused]);
+    let stale = false; // evita que una respuesta antigua pise a una más reciente
+    fetchLeaderboard(game.id).then(({ rows, error }) => {
+      if (!stale) setBoard({ rows, error: error !== null });
+    });
+    return () => {
+      stale = true;
+    };
+  }, [game.id, reloadKey]);
 
   const restart = () => {
     setScore(0);
@@ -46,25 +51,23 @@ export function GamePlayer({ game }: { game: Game }) {
     setOver(false);
     setSaved(false);
     setSaveError(false);
-    if (real) setRunId((n) => n + 1);
+    setRunId((n) => n + 1);
   };
 
   const save = async () => {
     if (saving) return;
-    if (!real) {
-      saveScore({ game: game.id, score, name });
-      setSaved(true);
-      return;
-    }
     setSaving(true);
     setSaveError(false);
     const { error } = await submitScore({ gameId: game.id, name, score });
     setSaving(false);
     if (error) setSaveError(true);
-    else setSaved(true);
+    else {
+      setSaved(true);
+      setReloadKey((k) => k + 1);
+    }
   };
 
-  const finish = () => (real ? setEndSignal((n) => n + 1) : setOver(true));
+  const finish = () => setEndSignal((n) => n + 1);
 
   return (
     <div className="av-player fade-in">
@@ -82,7 +85,7 @@ export function GamePlayer({ game }: { game: Game }) {
           </div>
           <div className="hud-stat lives">
             <div className="l">Vidas</div>
-            <div className="v">{"♥ ".repeat(real ? lives : LIVES).trim()}</div>
+            <div className="v">{"♥ ".repeat(lives).trim()}</div>
           </div>
           <div className="hud-stat level">
             <div className="l">Nivel</div>
@@ -104,28 +107,18 @@ export function GamePlayer({ game }: { game: Game }) {
 
       <div className="crt">
         <div className="crt-screen">
-          {real ? (
-            <AsteroidsScreen
-              paused={paused}
-              runId={runId}
-              endSignal={endSignal}
-              onScore={setScore}
-              onLives={setLives}
-              onLevel={setEngineLevel}
-              onGameOver={(final) => {
-                setScore(final);
-                setOver(true);
-              }}
-            />
-          ) : (
-            <div className="game-arena">
-              <div className="grid-floor"></div>
-              <div className="enemy e1"></div>
-              <div className="enemy e2"></div>
-              <div className="enemy e3"></div>
-              <div className="player-ship"></div>
-            </div>
-          )}
+          <AsteroidsScreen
+            paused={paused}
+            runId={runId}
+            endSignal={endSignal}
+            onScore={setScore}
+            onLives={setLives}
+            onLevel={setEngineLevel}
+            onGameOver={(final) => {
+              setScore(final);
+              setOver(true);
+            }}
+          />
           {paused && (
             <div
               className="crt-content"
@@ -155,6 +148,18 @@ export function GamePlayer({ game }: { game: Game }) {
           <span>{game.title} · CRT-83 · 60 HZ</span>
           <span>CARGA · 1MB</span>
         </div>
+      </div>
+
+      <div style={{ marginTop: 28 }}>
+        <Leaderboard
+          rows={board?.rows ?? []}
+          loading={board === null}
+          error={board?.error ?? false}
+          onRetry={() => {
+            setBoard(null);
+            setReloadKey((k) => k + 1);
+          }}
+        />
       </div>
 
       {over && (
