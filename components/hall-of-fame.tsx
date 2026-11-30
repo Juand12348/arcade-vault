@@ -76,12 +76,13 @@ export function HallOfFame({
         </p>
       )}
 
-      {rows.length >= 3 && (
+      {rows.length > 0 && (
         <div className="podium">
           {[1, 0, 2].map((i) => (
             <div
-              key={rows[i].id}
+              key={i}
               className={"podium-slot " + ["gold", "silver", "bronze"][i]}
+              style={rows[i] ? undefined : { opacity: 0.35 }}
             >
               {i === 0 && (
                 <div
@@ -101,14 +102,18 @@ export function HallOfFame({
               >
                 {String(i + 1).padStart(2, "0")}
               </div>
-              <div className="name">{rows[i].name}</div>
-              <div
-                className="score"
-                style={i === 0 ? { fontSize: 20 } : undefined}
-              >
-                {fmt(rows[i].score)}
-              </div>
-              <div className="date">{fmtDate(rows[i].created_at)}</div>
+              <div className="name">{rows[i]?.name ?? "---"}</div>
+              {rows[i] && (
+                <>
+                  <div
+                    className="score"
+                    style={i === 0 ? { fontSize: 20 } : undefined}
+                  >
+                    {fmt(rows[i].score)}
+                  </div>
+                  <div className="date">{fmtDate(rows[i].created_at)}</div>
+                </>
+              )}
             </div>
           ))}
         </div>
