@@ -2,11 +2,13 @@
 
 import { useRef, type MouseEvent } from "react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import type { Game } from "@/lib/games";
 
 const BTN_COLOR: Partial<Record<Game["color"], string>> = { magenta: "magenta", yellow: "yellow" };
 
-export function GameCard({ game, best = null, onSelect }: { game: Game; best?: number | null; onSelect: (game: Game) => void }) {
+export function GameCard({ game, best }: { game: Game; best: number | null }) {
+  const router = useRouter();
   const tiltRef = useRef<HTMLDivElement>(null);
 
   const onMove = (e: MouseEvent) => {
@@ -22,7 +24,7 @@ export function GameCard({ game, best = null, onSelect }: { game: Game; best?: n
   };
 
   return (
-    <div ref={tiltRef} className="card" onMouseMove={onMove} onMouseLeave={onLeave} onClick={() => onSelect(game)}>
+    <div ref={tiltRef} className="card" onMouseMove={onMove} onMouseLeave={onLeave} onClick={() => router.push(`/juegos/${game.id}`)}>
       <div className="cover">
         <Image src={game.cover} alt={`Captura de ${game.title}`} fill sizes="(max-width: 700px) 100vw, 400px" style={{ objectFit: "cover" }} />
         <div className="label">{game.cat}</div>

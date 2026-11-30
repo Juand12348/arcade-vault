@@ -21,6 +21,3 @@ export const GAMES: Game[] = [
     color: "yellow",
   },
 ];
-
-// shortcut: se elimina junto con components/library.tsx en el paso 6.
-export const CATS = ["TODOS", "ARCADE", "PUZZLE", "SHOOTER", "VERSUS"] as const;

@@ -280,33 +280,6 @@ a { color: inherit; text-decoration: none; }
 .av-hero .sub .blink { animation: blink 1.2s steps(1,end) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
 
-.av-filters {
-  display: flex;
-  gap: 12px;
-  max-width: 1320px;
-  margin: 32px auto 0;
-  padding: 0 32px;
-  flex-wrap: wrap;
-}
-.av-search {
-  flex: 1; min-width: 220px;
-  display: flex; align-items: center; gap: 10px;
-  padding: 0 16px;
-  height: 48px;
-  background: var(--bg-2);
-  border: 1px solid var(--line);
-  font-family: var(--mono);
-  position: relative;
-}
-.av-search:focus-within { border-color: var(--cyan); box-shadow: 0 0 12px rgba(0,245,255,0.35); }
-.av-search input {
-  flex: 1; background: transparent; border: 0; outline: 0;
-  color: var(--ink); font-size: 13px; letter-spacing: 0.04em;
-}
-.av-search input::placeholder { color: var(--ink-faint); }
-.av-search .ico { color: var(--cyan); font-family: var(--pixel); font-size: 11px; }
-
-.av-chips { display: flex; gap: 8px; flex-wrap: wrap; }
 .chip {
   padding: 12px 14px;
   font-family: var(--pixel);
@@ -924,7 +897,6 @@ a { color: inherit; text-decoration: none; }
   .hall-table .th, .hall-table .tr { grid-template-columns: 50px 1fr 90px 90px; font-size: 12px; padding: 10px 12px; }
   .av-grid { padding: 0 16px; }
   .av-hero { padding: 36px 16px 16px; }
-  .av-filters { padding: 0 16px; }
   .av-hall { padding: 0 16px; }
   .av-detail { padding: 0 16px; margin: 24px auto; }
   .av-player { padding: 0 16px 32px; }
