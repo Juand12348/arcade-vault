@@ -1,0 +1,78 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { createAsteroids, type AsteroidsEngine } from "@/lib/asteroids/engine";
+
+type Props = {
+  paused: boolean;
+  runId: number; // cambia en cada "JUGAR DE NUEVO" para reiniciar
+  endSignal: number; // se incrementa al pulsar FIN
+  onScore(n: number): void;
+  onLives(n: number): void;
+  onLevel(n: number): void;
+  onGameOver(finalScore: number): void;
+};
+
+export function AsteroidsScreen({
+  paused,
+  runId,
+  endSignal,
+  onScore,
+  onLives,
+  onLevel,
+  onGameOver,
+}: Props) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const engineRef = useRef<AsteroidsEngine | null>(null);
+  // El motor se crea una sola vez; los callbacks se leen siempre frescos desde aquí.
+  const cbRef = useRef({ onScore, onLives, onLevel, onGameOver });
+  const pausedRef = useRef(paused);
+  const lastRunId = useRef(runId);
+  const lastEndSignal = useRef(endSignal);
+
+  useEffect(() => {
+    cbRef.current = { onScore, onLives, onLevel, onGameOver };
+    pausedRef.current = paused;
+  });
+
+  useEffect(() => {
+    const engine = createAsteroids(canvasRef.current!, {
+      onScore: (n) => cbRef.current.onScore(n),
+      onLives: (n) => cbRef.current.onLives(n),
+      onLevel: (n) => cbRef.current.onLevel(n),
+      onGameOver: (n) => cbRef.current.onGameOver(n),
+    });
+    if (pausedRef.current) engine.pause();
+    engineRef.current = engine;
+    return () => {
+      engine.destroy();
+      engineRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (paused) engineRef.current?.pause();
+    else engineRef.current?.resume();
+  }, [paused]);
+
+  useEffect(() => {
+    if (runId === lastRunId.current) return;
+    lastRunId.current = runId;
+    engineRef.current?.restart();
+  }, [runId]);
+
+  useEffect(() => {
+    if (endSignal === lastEndSignal.current) return;
+    lastEndSignal.current = endSignal;
+    engineRef.current?.end();
+  }, [endSignal]);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      width={800}
+      height={600}
+      style={{ width: "100%", height: "100%", display: "block" }}
+    />
+  );
+}
