@@ -1,6 +1,6 @@
 # SPEC 06 — Tabla de juegos y leaderboard en Supabase
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 04 (clientes `lib/supabase/client.ts` y `server.ts`), SPEC 05 (Asteroids como único juego real)
 > **Fecha:** 2026-11-30
 > **Objetivo:** Crear en Supabase las tablas `games` y `scores` para que Asteroids guarde sus puntuaciones allí y el Salón de la Fama (`/salon`) muestre el ranking real de cada juego.
@@ -115,26 +115,26 @@ Cada paso deja la app compilando.
 
 ## Criterios de aceptación
 
-- [ ] `list_tables` muestra `games` y `scores` en `public`, ambas con RLS activado.
-- [ ] `games` contiene exactamente una fila: `asteroids` (`ROCAS`).
-- [ ] `get_advisors` de seguridad no reporta tablas sin RLS ni políticas permisivas en `games` ni `scores`.
-- [ ] Con la clave publishable, `insert` en `scores` con `game_id = 'asteroids'`, nombre de 1–10 caracteres y puntuación válida tiene éxito.
-- [ ] Con la clave publishable, `insert` con nombre vacío, nombre de 11 caracteres, puntuación negativa o `game_id` inexistente es rechazado.
-- [ ] Con la clave publishable, `update` y `delete` sobre `scores` y cualquier `insert`/`update`/`delete` sobre `games` son rechazados.
-- [ ] Terminar una partida de Asteroids y pulsar GUARDAR PUNTUACIÓN crea una fila en `scores` con `game_id = 'asteroids'`, el nombre y la puntuación mostrados en el modal.
-- [ ] Si falla el guardado (red cortada), el modal muestra un error y permite reintentar; no muestra `PUNTUACIÓN GUARDADA_`.
-- [ ] El botón GUARDAR queda deshabilitado mientras se guarda, y un doble clic no crea dos filas.
-- [ ] `/salon` muestra las puntuaciones reales de Asteroids ordenadas de mayor a menor, máximo 10, con nombre, puntuación y fecha `DD/MM/AAAA`.
-- [ ] La puntuación recién guardada aparece en `/salon` al recargar o navegar a él, sin reiniciar el servidor.
-- [ ] Con 0 filas, `/salon` muestra un estado vacío y no muestra datos falsos; con 1 o 2 filas, el podio no rompe el diseño.
-- [ ] `/salon` ya no muestra "TU MEJOR MARCA" y `components/hall-of-fame.tsx` ya no importa `seededScores` ni `useSession`.
-- [ ] Con Supabase inaccesible, `/salon` muestra un mensaje de error con opción de reintento en vez de una pantalla en blanco.
-- [ ] Las pestañas de `/salon` provienen de `games` (solo ROCAS) y los otros 7 juegos no aparecen.
-- [ ] Guardar una puntuación en un juego simulado (p. ej. `/juegos/caida/jugar`) sigue escribiendo en `localStorage` y no crea filas en Supabase.
-- [ ] `/juegos/[id]` (detalle) se comporta igual que antes.
-- [ ] La consola del navegador no muestra errores ni avisos de hidratación en `/salon` ni en `/juegos/asteroids/jugar`.
-- [ ] `npm run lint` y `npm run build` terminan sin errores y generan las mismas rutas que antes.
-- [ ] `grep` de `service_role` y `sb_secret` en `app/`, `components/` y `lib/` no devuelve resultados.
+- [x] `list_tables` muestra `games` y `scores` en `public`, ambas con RLS activado.
+- [x] `games` contiene exactamente una fila: `asteroids` (`ROCAS`).
+- [x] `get_advisors` de seguridad no reporta tablas sin RLS ni políticas permisivas en `games` ni `scores`.
+- [x] Con la clave publishable, `insert` en `scores` con `game_id = 'asteroids'`, nombre de 1–10 caracteres y puntuación válida tiene éxito.
+- [x] Con la clave publishable, `insert` con nombre vacío, nombre de 11 caracteres, puntuación negativa o `game_id` inexistente es rechazado.
+- [x] Con la clave publishable, `update` y `delete` sobre `scores` y cualquier `insert`/`update`/`delete` sobre `games` son rechazados.
+- [x] Terminar una partida de Asteroids y pulsar GUARDAR PUNTUACIÓN crea una fila en `scores` con `game_id = 'asteroids'`, el nombre y la puntuación mostrados en el modal.
+- [x] Si falla el guardado (red cortada), el modal muestra un error y permite reintentar; no muestra `PUNTUACIÓN GUARDADA_`.
+- [x] El botón GUARDAR queda deshabilitado mientras se guarda, y un doble clic no crea dos filas.
+- [x] `/salon` muestra las puntuaciones reales de Asteroids ordenadas de mayor a menor, máximo 10, con nombre, puntuación y fecha `DD/MM/AAAA`.
+- [x] La puntuación recién guardada aparece en `/salon` al recargar o navegar a él, sin reiniciar el servidor.
+- [x] Con 0 filas, `/salon` muestra un estado vacío y no muestra datos falsos; con 1 o 2 filas, el podio no rompe el diseño.
+- [x] `/salon` ya no muestra "TU MEJOR MARCA" y `components/hall-of-fame.tsx` ya no importa `seededScores` ni `useSession`.
+- [x] Con Supabase inaccesible, `/salon` muestra un mensaje de error con opción de reintento en vez de una pantalla en blanco.
+- [x] Las pestañas de `/salon` provienen de `games` (solo ROCAS) y los otros 7 juegos no aparecen.
+- [x] Guardar una puntuación en un juego simulado (p. ej. `/juegos/caida/jugar`) sigue escribiendo en `localStorage` y no crea filas en Supabase.
+- [x] `/juegos/[id]` (detalle) se comporta igual que antes.
+- [x] La consola del navegador no muestra errores ni avisos de hidatación en `/salon` ni en `/juegos/asteroids/jugar`.
+- [x] `npm run lint` y `npm run build` terminan sin errores y generan las mismas rutas que antes.
+- [x] `grep` de `service_role` y `sb_secret` en `app/`, `components/` y `lib/` no devuelve resultados.
 
 ## Decisiones tomadas y descartadas
 
