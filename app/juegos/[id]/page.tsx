@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { GAMES } from "@/lib/games";
+import { GAMES, type Game } from "@/lib/games";
 import { Leaderboard } from "@/components/leaderboard";
 import { getGameStats, getLeaderboard, type GameStats } from "@/lib/supabase/scores";
 
@@ -31,11 +31,7 @@ async function LiveLeaderboard({ id }: { id: string }) {
   return <Leaderboard rows={rows ?? []} error={rows === null} />;
 }
 
-async function GameDetail({ params }: Pick<PageProps<"/juegos/[id]">, "params">) {
-  const { id } = await params;
-  const game = GAMES.find((g) => g.id === id);
-  if (!game) notFound();
-
+function GameDetail({ game }: { game: Game }) {
   return (
     <div className="av-detail fade-in">
       <div>
@@ -53,7 +49,7 @@ async function GameDetail({ params }: Pick<PageProps<"/juegos/[id]">, "params">)
           <p>{game.long}</p>
           <div className="stat-strip">
             <Suspense fallback={<StatCells stats={undefined} />}>
-              <LiveStatCells id={id} />
+              <LiveStatCells id={game.id} />
             </Suspense>
             <div><div className="l">Dificultad</div><div className="v" style={{ color: "var(--yellow)", textShadow: "0 0 6px rgba(245,255,0,0.5)" }}>★ ★ ★ ☆ ☆</div></div>
           </div>
@@ -66,18 +62,18 @@ async function GameDetail({ params }: Pick<PageProps<"/juegos/[id]">, "params">)
 
       <aside>
         <Suspense fallback={<Leaderboard rows={[]} loading />}>
-          <LiveLeaderboard id={id} />
+          <LiveLeaderboard id={game.id} />
         </Suspense>
       </aside>
     </div>
   );
 }
 
-// params se lee dentro de <Suspense>: con cacheComponents mantiene el App Shell sin atarlo a una URL.
-export default function Page(props: PageProps<"/juegos/[id]">) {
-  return (
-    <Suspense fallback={null}>
-      <GameDetail params={props.params} />
-    </Suspense>
-  );
+// params se lee fuera de <Suspense> para que un id inválido responda 404 de verdad
+// (con generateStaticParams, esto además conserva ISR). Los datos de Supabase sí van en Suspense.
+export default async function Page(props: PageProps<"/juegos/[id]">) {
+  const { id } = await props.params;
+  const game = GAMES.find((g) => g.id === id);
+  if (!game) notFound();
+  return <GameDetail game={game} />;
 }

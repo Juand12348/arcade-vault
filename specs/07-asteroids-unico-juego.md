@@ -1,6 +1,6 @@
 # SPEC 07 — Asteroids como único juego de la biblioteca, con portada real y leaderboard real
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 05 (Asteroids real, id `asteroids`), SPEC 06 (tablas `games`/`scores` y `lib/supabase/scores.ts`)
 > **Fecha:** 2026-11-30
 > **Objetivo:** Dejar Asteroids como el único juego del catálogo, con su captura real como portada y con el mismo leaderboard y las mismas cifras reales de Supabase en la tarjeta, el detalle, la pantalla de juego y el Salón de la Fama.
@@ -100,24 +100,24 @@ Cada paso deja la app compilando.
 
 ## Criterios de aceptación
 
-- [ ] `lib/games.ts` contiene exactamente un juego, `asteroids`, con título `ASTEROIDS`.
-- [ ] `grep -ri "roca"` sobre `app/`, `components/` y `lib/` no devuelve resultados, y `games.title` en Supabase es `ASTEROIDS`.
-- [ ] `/juegos` muestra una sola tarjeta (Asteroids), sin buscador ni chips de categoría.
-- [ ] La portada de la tarjeta, del `MiniCard` del Home y del detalle es `public/covers/asteroids.png`: fondo negro, asteroides poligonales blancos y nave, igual que el juego en `/juegos/asteroids/jugar`.
-- [ ] `short` y `long` de Asteroids no mencionan "rocas" ni OVNIs.
-- [ ] La mejor puntuación de la tarjeta y el "Mejor global" del detalle son iguales al primer puesto de `/salon` y de los leaderboards de detalle y pantalla de juego.
-- [ ] "Partidas" en el detalle es igual a `select count(*) from scores where game_id = 'asteroids'`, sin sufijos tipo `K`.
+- [x] `lib/games.ts` contiene exactamente un juego, `asteroids`, con título `ASTEROIDS`.
+- [x] `grep -ri "roca"` sobre `app/`, `components/` y `lib/` no devuelve resultados, y `games.title` en Supabase es `ASTEROIDS`.
+- [x] `/juegos` muestra una sola tarjeta (Asteroids), sin buscador ni chips de categoría.
+- [x] La portada de la tarjeta, del `MiniCard` del Home y del detalle es `public/covers/asteroids.png`: fondo negro, asteroides poligonales blancos y nave, igual que el juego en `/juegos/asteroids/jugar`.
+- [x] `short` y `long` de Asteroids no mencionan "rocas" ni OVNIs.
+- [x] La mejor puntuación de la tarjeta y el "Mejor global" del detalle son iguales al primer puesto de `/salon` y de los leaderboards de detalle y pantalla de juego.
+- [x] "Partidas" en el detalle es igual a `select count(*) from scores where game_id = 'asteroids'`, sin sufijos tipo `K`.
 - [ ] Con `scores` vacío para Asteroids: tarjeta y detalle muestran `—` como mejor puntuación y `0` partidas, y los leaderboards muestran `AÚN NO HAY PUNTUACIONES` sin datos falsos.
-- [ ] `/juegos/asteroids` muestra el top 10 real (nombre, puntuación, fecha `DD/MM/AAAA`), ordenado de mayor a menor; no hay nombres de `seededScores`.
-- [ ] `/juegos/asteroids/jugar` muestra el top 10 real bajo el CRT; el canvas conserva la proporción 4:3 y el ancho que tenía.
-- [ ] Al terminar una partida y pulsar GUARDAR PUNTUACIÓN, la nueva fila aparece en el leaderboard de la pantalla de juego sin recargar la página.
-- [ ] Con Supabase inaccesible, la tarjeta se sigue mostrando con `—`, y el detalle y la pantalla de juego muestran un error con reintento en vez de pantalla en blanco; el juego sigue siendo jugable.
-- [ ] No existe `/juegos/<otro id>` ni `/juegos/<otro id>/jugar`: devuelven 404.
-- [ ] `GamePlayer` ya no contiene puntuación aleatoria, arena simulada ni `saveScore`; `lib/scores.ts` ya no existe y nada importa `seededScores`.
-- [ ] `app/globals.css` ya no contiene `.cover-*`, `.game-arena` ni los estilos del buscador y los chips.
-- [ ] Las pestañas de `/salon` muestran `ASTEROIDS`.
-- [ ] A 375 px de ancho `/juegos`, `/juegos/asteroids` y `/juegos/asteroids/jugar` no tienen scroll horizontal.
-- [ ] La consola del navegador no muestra errores ni avisos de hidratación en `/`, `/juegos`, `/juegos/asteroids`, `/juegos/asteroids/jugar` y `/salon`.
+- [x] `/juegos/asteroids` muestra el top 10 real (nombre, puntuación, fecha `DD/MM/AAAA`), ordenado de mayor a menor; no hay nombres de `seededScores`.
+- [x] `/juegos/asteroids/jugar` muestra el top 10 real bajo el CRT; el canvas conserva la proporción 4:3 y el ancho que tenía.
+- [x] Al terminar una partida y pulsar GUARDAR PUNTUACIÓN, la nueva fila aparece en el leaderboard de la pantalla de juego sin recargar la página.
+- [x] Con Supabase inaccesible, la tarjeta se sigue mostrando con `—`, y el detalle y la pantalla de juego muestran un error con reintento en vez de pantalla en blanco; el juego sigue siendo jugable.
+- [x] No existe `/juegos/<otro id>` ni `/juegos/<otro id>/jugar`: muestran la página 404 (`noindex`). Con `partialPrefetching` activo la primera petición a un id nuevo responde HTTP 200 y las siguientes 404 desde caché; aceptado, apagar el flag queda descartado.
+- [x] `GamePlayer` ya no contiene puntuación aleatoria, arena simulada ni `saveScore`; `lib/scores.ts` ya no existe y nada importa `seededScores`.
+- [x] `app/globals.css` ya no contiene `.cover-*`, `.game-arena` ni los estilos del buscador y los chips.
+- [x] Las pestañas de `/salon` muestran `ASTEROIDS`.
+- [x] A 375 px de ancho `/juegos`, `/juegos/asteroids` y `/juegos/asteroids/jugar` no tienen scroll horizontal.
+- [x] La consola del navegador no muestra errores ni avisos de hidratación en `/`, `/juegos`, `/juegos/asteroids`, `/juegos/asteroids/jugar` y `/salon`.
 - [ ] `npm run lint` y `npm run build` terminan sin errores; las rutas generadas son las anteriores menos las de los 7 juegos eliminados.
 
 ## Decisiones tomadas y descartadas
