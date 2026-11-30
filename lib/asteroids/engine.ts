@@ -26,6 +26,8 @@ const POWERUP_DURATION = 5;
 const POWERUP_TTL = 12;
 const TRIPLE_SPREAD = 0.18;
 
+const GAME_KEYS = ["ArrowLeft", "ArrowRight", "ArrowUp", "Space"];
+
 type Keys = Record<string, boolean>;
 
 const wrap = (v: number, max: number) => ((v % max) + max) % max;
@@ -337,11 +339,20 @@ export function createAsteroids(
   let lastTime: number | null = null;
   let raf = 0;
 
+  // Evita scroll y que Espacio active un botón enfocado, salvo al escribir en un campo (modal).
+  const swallow = (e: KeyboardEvent) => {
+    if (!GAME_KEYS.includes(e.code)) return;
+    if (e.target instanceof HTMLElement && e.target.closest("input, textarea"))
+      return;
+    e.preventDefault();
+  };
   const onKeyDown = (e: KeyboardEvent) => {
+    swallow(e);
     if (!keys[e.code]) justPressed[e.code] = true;
     keys[e.code] = true;
   };
   const onKeyUp = (e: KeyboardEvent) => {
+    swallow(e); // Firefox activa el botón en keyup
     keys[e.code] = false;
   };
   window.addEventListener("keydown", onKeyDown);
