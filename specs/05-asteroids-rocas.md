@@ -1,6 +1,6 @@
 # SPEC 05 — Juego Asteroids (ROCAS) integrado en el reproductor
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 01 (rutas `/juegos/[id]/jugar`, `GamePlayer`, `lib/scores.ts`)
 > **Fecha:** 2026-11-30
 > **Objetivo:** Portar el Asteroids de `references/started-games/02-asteroids` a un motor TypeScript y montarlo dentro del reproductor de `/juegos/asteroids/jugar`, usando el HUD, la pausa y el modal de fin de juego de la plataforma.
@@ -98,21 +98,21 @@ El diseño visual no cambia (se reutilizan `.crt`, `.hud-stat` y el modal); si h
 
 ## Criterios de aceptación
 
-- [ ] `npm run lint` termina sin errores.
-- [ ] `npm run build` termina sin errores y genera las mismas rutas que antes.
-- [ ] `/juegos/asteroids/jugar` muestra un canvas con la nave en el centro y 4 asteroides grandes, sin la arena simulada.
-- [ ] `←`/`→` rotan la nave, `↑` la propulsa (con llama) y `Espacio` dispara una bala; la página no hace scroll al pulsar `↑` o `Espacio`.
-- [ ] Destruir un asteroide grande, mediano y pequeño suma 20, 50 y 100 puntos y el HUD de la plataforma lo refleja; los grandes y medianos se dividen en dos de tamaño inferior.
-- [ ] Un choque con un asteroide resta una vida en el HUD y la nave reaparece tras 2 s con invencibilidad parpadeante.
-- [ ] Al limpiar todos los asteroides sube el nivel en el HUD y aparecen `3 + nivel` asteroides nuevos.
-- [ ] El power-up `3x` puede aparecer tras destruir asteroides, se recoge al tocarlo y dispara 3 balas durante 5 s con el contador visible en el canvas.
-- [ ] PAUSA detiene el movimiento y el tiempo del juego (los asteroides no se mueven) y REANUDAR continúa donde estaba; el texto "EN PAUSA" existente sigue apareciendo.
-- [ ] Al perder la tercera vida se abre el modal "FIN DEL JUEGO" con la puntuación real; GUARDAR PUNTUACIÓN escribe en `localStorage` (`av_scores`) con `game: "asteroids"` y esa puntuación.
-- [ ] FIN abre el modal con la puntuación actual; JUGAR DE NUEVO deja puntuación 0, 3 vidas y nivel 1 con un tablero nuevo, sin acelerar el juego (un solo bucle activo).
-- [ ] Salir de la pantalla (SALIR o navegación) y volver no deja listeners ni bucles duplicados (la velocidad del juego es la misma que en la primera visita).
-- [ ] La consola del navegador no muestra errores ni avisos de hidratación en `/juegos/asteroids/jugar`.
-- [ ] El resto de juegos (`/juegos/<otro id>/jugar`) sigue mostrando la arena simulada y la puntuación aleatoria como antes.
-- [ ] A 375 px de ancho la pantalla del juego no produce scroll horizontal y el canvas conserva la proporción 4:3.
+- [x] `npm run lint` termina sin errores.
+- [x] `npm run build` termina sin errores y genera las mismas rutas que antes.
+- [x] `/juegos/asteroids/jugar` muestra un canvas con la nave en el centro y 4 asteroides grandes, sin la arena simulada.
+- [x] `←`/`→` rotan la nave, `↑` la propulsa (con llama) y `Espacio` dispara una bala; la página no hace scroll al pulsar `↑` o `Espacio`.
+- [x] Destruir un asteroide grande, mediano y pequeño suma 20, 50 y 100 puntos y el HUD de la plataforma lo refleja; los grandes y medianos se dividen en dos de tamaño inferior.
+- [x] Un choque con un asteroide resta una vida en el HUD y la nave reaparece tras 2 s con invencibilidad parpadeante.
+- [x] Al limpiar todos los asteroides sube el nivel en el HUD y aparecen `3 + nivel` asteroides nuevos.
+- [x] El power-up `3x` puede aparecer tras destruir asteroides, se recoge al tocarlo y dispara 3 balas durante 5 s con el contador visible en el canvas.
+- [x] PAUSA detiene el movimiento y el tiempo del juego (los asteroides no se mueven) y REANUDAR continúa donde estaba; el texto "EN PAUSA" existente sigue apareciendo.
+- [x] Al perder la tercera vida se abre el modal "FIN DEL JUEGO" con la puntuación real; GUARDAR PUNTUACIÓN escribe en `localStorage` (`av_scores`) con `game: "asteroids"` y esa puntuación.
+- [x] FIN abre el modal con la puntuación actual; JUGAR DE NUEVO deja puntuación 0, 3 vidas y nivel 1 con un tablero nuevo, sin acelerar el juego (un solo bucle activo).
+- [x] Salir de la pantalla (SALIR o navegación) y volver no deja listeners ni bucles duplicados (la velocidad del juego es la misma que en la primera visita).
+- [x] La consola del navegador no muestra errores ni avisos de hidratación en `/juegos/asteroids/jugar`.
+- [x] El resto de juegos (`/juegos/<otro id>/jugar`) sigue mostrando la arena simulada y la puntuación aleatoria como antes.
+- [x] A 375 px de ancho la pantalla del juego no produce scroll horizontal y el canvas conserva la proporción 4:3.
 
 ## Decisiones tomadas y descartadas
 
