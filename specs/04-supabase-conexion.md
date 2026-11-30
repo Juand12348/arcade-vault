@@ -1,6 +1,6 @@
 # SPEC 04 — Conexión de Supabase en la aplicación Next.js
 
-> **Estado:** Implementado
+> **Estado:** Aprobado
 > **Depende de:** SPEC 03 (reutiliza `.env.example` y la convención de variables de entorno)
 > **Fecha:** 2026-11-30
 > **Objetivo:** Dejar la app Next.js conectada a un proyecto de Supabase mediante clientes de servidor y de navegador configurados, sin crear tablas ni cambiar ninguna pantalla.
