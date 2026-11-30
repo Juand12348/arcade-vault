@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -18,7 +19,7 @@ async function GameDetail({ params }: Pick<PageProps<"/juegos/[id]">, "params">)
     <div className="av-detail fade-in">
       <div>
         <div className="detail-cover">
-          <div className={"cover-bg " + game.cover}></div>
+          <Image src={game.cover} alt={`Captura de ${game.title}`} fill sizes="(max-width: 900px) 100vw, 700px" style={{ objectFit: "cover" }} priority />
         </div>
         <div style={{ marginTop: 20 }} className="detail-info">
           <div className="detail-tags">
@@ -30,8 +31,8 @@ async function GameDetail({ params }: Pick<PageProps<"/juegos/[id]">, "params">)
           <h2 className="neon-cyan">{game.title}</h2>
           <p>{game.long}</p>
           <div className="stat-strip">
-            <div><div className="l">Partidas</div><div className="v">{game.plays}</div></div>
-            <div><div className="l">Mejor global</div><div className="v" style={{ color: "var(--magenta)", textShadow: "0 0 6px rgba(255,0,110,0.5)" }}>{game.best.toLocaleString("es-ES")}</div></div>
+            <div><div className="l">Partidas</div><div className="v">0</div></div>
+            <div><div className="l">Mejor global</div><div className="v" style={{ color: "var(--magenta)", textShadow: "0 0 6px rgba(255,0,110,0.5)" }}>—</div></div>
             <div><div className="l">Dificultad</div><div className="v" style={{ color: "var(--yellow)", textShadow: "0 0 6px rgba(245,255,0,0.5)" }}>★ ★ ★ ☆ ☆</div></div>
           </div>
           <div className="detail-actions">
