@@ -6,6 +6,7 @@ import { AsteroidsScreen } from "@/components/asteroids-screen";
 import type { Game } from "@/lib/games";
 import { saveScore } from "@/lib/scores";
 import { useSession } from "@/lib/session";
+import { submitScore } from "@/lib/supabase/submit-score";
 
 const LIVES = 3;
 const fmt = (n: number) => n.toLocaleString("es-ES");
@@ -16,6 +17,8 @@ export function GamePlayer({ game }: { game: Game }) {
   const [paused, setPaused] = useState(false);
   const [over, setOver] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState(false);
   // null = usar el nombre de la sesión (que se carga tras hidratar) o "INVITADO".
   const [edited, setEdited] = useState<string | null>(null);
   // Solo Asteroids es un juego real: vidas y nivel vienen del motor.
@@ -42,7 +45,23 @@ export function GamePlayer({ game }: { game: Game }) {
     setPaused(false);
     setOver(false);
     setSaved(false);
+    setSaveError(false);
     if (real) setRunId((n) => n + 1);
+  };
+
+  const save = async () => {
+    if (saving) return;
+    if (!real) {
+      saveScore({ game: game.id, score, name });
+      setSaved(true);
+      return;
+    }
+    setSaving(true);
+    setSaveError(false);
+    const { error } = await submitScore({ gameId: game.id, name, score });
+    setSaving(false);
+    if (error) setSaveError(true);
+    else setSaved(true);
   };
 
   const finish = () => (real ? setEndSignal((n) => n + 1) : setOver(true));
@@ -153,18 +172,25 @@ export function GamePlayer({ game }: { game: Game }) {
                   }
                   placeholder="TUS INICIALES"
                 />
-                <button
-                  className="btn yellow"
-                  onClick={() => {
-                    saveScore({ game: game.id, score, name });
-                    setSaved(true);
-                  }}
-                >
-                  GUARDAR PUNTUACIÓN
+                <button className="btn yellow" disabled={saving} onClick={save}>
+                  {saving
+                    ? "GUARDANDO…"
+                    : saveError
+                      ? "REINTENTAR"
+                      : "GUARDAR PUNTUACIÓN"}
                 </button>
               </div>
             ) : (
               <div className="toast-saved">▸ PUNTUACIÓN GUARDADA_</div>
+            )}
+            {saveError && !saved && (
+              <div
+                className="mono"
+                role="alert"
+                style={{ color: "var(--magenta, #ff2bd6)", fontSize: 12 }}
+              >
+                ▸ NO SE PUDO GUARDAR. REVISA TU CONEXIÓN E INTÉNTALO DE NUEVO
+              </div>
             )}
             <div className="actions">
               <button className="btn" onClick={restart}>
