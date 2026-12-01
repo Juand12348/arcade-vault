@@ -18,7 +18,16 @@ Lee su `CLAUDE.md`, `README.md`, `game.js` y, si existen, `levels.js` y `assets/
 
 ## 2. Spec primero (el proyecto usa Spec Driven Design)
 
-Redacta `specs/NN-<juego>.md` (siguiente número libre) con la estructura de las specs 05–07: Estado, Depende de, Alcance (dentro/fuera), Modelo de datos, Plan, Criterios de aceptación, Decisiones, Riesgos. Pregunta al usuario solo lo que no se pueda deducir: `id` (minúsculas, será la ruta y `games.id`), título visible, categoría/color y qué estadísticas muestra el HUD. **Detente y pide aprobación antes de codificar.**
+**Antes de crear el archivo de la spec, lee la skill `/spec`**: `~/.claude/skills/spec/SKILL.md` y su `template.md` (misma carpeta). Tiene `disable-model-invocation`, así que no se puede lanzar con la herramienta Skill: léela con Read y sigue su flujo tú mismo. Si no existe en esa ruta, avisa al usuario y no inventes el formato.
+
+Aplica lo que dice `/spec`, con estos ajustes para este proyecto:
+
+- **Fases 1–2 (contexto y preguntas):** lee `CLAUDE.md` y las dos specs más recientes de `specs/` (convenciones e idioma: español). Haz las preguntas de la fase 2 con `AskUserQuestion`, en bloques de 3–5, dando por resueltas las que ya salen del juego de referencia. Imprescindibles: `id` (minúsculas; será la ruta y `games.id`), título visible, categoría/color, qué estadísticas muestra el HUD (vidas, nivel, líneas…) y si el canvas no es 4:3.
+- **Fase 3 (redacción):** sigue la estructura de `template.md`, apoyándote en las specs 05–07 como modelo de contenido (alcance dentro/fuera, modelo de datos, plan, criterios, decisiones, riesgos).
+- **Fase 4 (guardado):** número secuencial, fecha leída de `date +%F`, estado `Borrador` (o la palabra que usen las specs existentes) y `specs/.spec-config.yml` solo si falta. No la marques como aprobada tú.
+- **Reglas duras de `/spec`:** no escribas código mientras redactas la spec y no propongas implementarla al guardarla.
+
+**Detente tras guardar la spec y pide aprobación al usuario**; solo continúa con el paso 3 cuando la apruebe (o ejecute `/spec-impl NN-slug`).
 
 ## 3. Motor: `lib/<id>/engine.ts`
 
