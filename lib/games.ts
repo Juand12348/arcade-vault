@@ -21,4 +21,14 @@ export const GAMES: Game[] = [
     cover: "/covers/asteroids.png",
     color: "yellow",
   },
+  {
+    id: "tetris",
+    title: "TETRIS",
+    short: "Encaja las piezas y limpia líneas.",
+    long: "Las piezas caen cada vez más rápido en un tablero de 10×20. Gíralas, encájalas y completa varias líneas a la vez para multiplicar tu puntuación. Y cuidado con la tuerca.",
+    cat: "PUZZLE",
+    cover: "/covers/asteroids.png", // provisional hasta capturar /covers/tetris.png
+    color: "cyan",
+    aspect: "1/2",
+  },
 ];
