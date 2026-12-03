@@ -40,4 +40,13 @@ export const GAMES: Game[] = [
     cover: "/covers/arkanoid.png",
     color: "magenta",
   },
+  {
+    id: "snake",
+    title: "SNAKE",
+    short: "Come fruta y crece sin chocar.",
+    long: "Guía a la serpiente por el tablero y devora cada fruta para crecer. Cada cinco frutas sube el nivel y la velocidad. Una sola vida: ni las paredes ni tu propia cola perdonan.",
+    cat: "ARCADE",
+    cover: "/covers/snake.png",
+    color: "green",
+  },
 ];
