@@ -1,6 +1,6 @@
 # SPEC 08 — Tetris como segundo juego real, con registro de pantallas por id
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 05 (motor + reproductor de Asteroids), SPEC 06 (tablas `games`/`scores`), SPEC 07 (catálogo, portada y leaderboard compartido)
 > **Fecha:** 2026-11-30
 > **Objetivo:** Portar el Tetris de `references/started-games/03-tetris` a un motor TypeScript, añadirlo al catálogo como `tetris` y conectarlo al reproductor y al leaderboard de Supabase igual que Asteroids.
@@ -115,27 +115,27 @@ Cada paso deja la app compilando.
 
 ## Criterios de aceptación
 
-- [ ] `/juegos/tetris/jugar` carga el tablero y las piezas caen; la consola no muestra errores ni avisos de hidratación.
-- [ ] `←` `→` mueven, `↑` y `X` rotan, `↓` baja con +1 punto por fila, `Espacio` hace hard drop con +2 puntos por celda; la página no hace scroll con flechas ni Espacio.
-- [ ] Se generan las 8 piezas, incluida la N (anillo 3×3), y la pieza fantasma se ve al 20 % de opacidad.
-- [ ] La siguiente pieza se ve dentro del canvas y coincide con la que aparece a continuación.
-- [ ] Completar 1, 2, 3 y 4 líneas suma 100, 300, 500 y 800 × nivel; el nivel sube cada 10 líneas y la caída se acelera.
-- [ ] El HUD muestra Puntuación, Nivel y Líneas, y no muestra Vidas; el HUD de Asteroids sigue mostrando Vidas y Nivel, y no Líneas.
-- [ ] PAUSA congela la caída y REANUDAR continúa sin salto de tiempo; las teclas no mueven la pieza en pausa.
-- [ ] FIN y el tope del tablero muestran el modal de GAME OVER con la puntuación final; `onGameOver` se dispara una sola vez.
-- [ ] JUGAR DE NUEVO empieza con tablero vacío, puntuación 0, nivel 1 y 0 líneas, sin acelerar la caída ni duplicar bucles.
-- [ ] Salir y volver a `/juegos/tetris/jugar` (y Strict Mode en desarrollo) deja un único bucle de animación y un único juego de listeners.
-- [ ] Escribir el nombre en el modal con flechas y espacio funciona (el motor no las bloquea cuando el foco está en `input`).
-- [ ] GUARDAR PUNTUACIÓN crea una fila en `scores` con `game_id = 'tetris'` y aparece en el leaderboard de la pantalla de juego sin recargar.
-- [ ] El mismo top 10 aparece en la tarjeta (mejor), el detalle, la pantalla de juego y la pestaña TETRIS de `/salon`.
-- [ ] `games` contiene exactamente `asteroids` y `tetris`; `get_advisors` de seguridad no reporta avisos nuevos.
-- [ ] `public/covers/tetris.png` es una captura real del juego y se ve bien en tarjeta, `MiniCard` y detalle.
-- [ ] El CRT de Tetris respeta 1:2 y cabe en pantalla sin scroll vertical excesivo; el de Asteroids sigue 4:3 con el mismo ancho.
-- [ ] A 375 px de ancho `/juegos`, `/juegos/tetris` y `/juegos/tetris/jugar` no tienen scroll horizontal.
-- [ ] Asteroids funciona igual que antes (controles, vidas, guardado, leaderboard).
-- [ ] `/juegos/<otro id>` sigue mostrando 404.
-- [ ] `npm run lint` y `npm run build` terminan sin errores y la ruta `/juegos/tetris` y `/juegos/tetris/jugar` aparecen en la salida.
-- [ ] `grep` de `service_role` y `sb_secret` en `app/`, `components/` y `lib/` no devuelve resultados.
+- [x] `/juegos/tetris/jugar` carga el tablero y las piezas caen; la consola no muestra errores ni avisos de hidratación.
+- [x] `←` `→` mueven, `↑` y `X` rotan, `↓` baja con +1 punto por fila, `Espacio` hace hard drop con +2 puntos por celda; la página no hace scroll con flechas ni Espacio.
+- [x] Se generan las 8 piezas, incluida la N (anillo 3×3), y la pieza fantasma se ve al 20 % de opacidad.
+- [x] La siguiente pieza se ve dentro del canvas y coincide con la que aparece a continuación.
+- [x] Completar 1, 2, 3 y 4 líneas suma 100, 300, 500 y 800 × nivel; el nivel sube cada 10 líneas y la caída se acelera.
+- [x] El HUD muestra Puntuación, Nivel y Líneas, y no muestra Vidas; el HUD de Asteroids sigue mostrando Vidas y Nivel, y no Líneas.
+- [x] PAUSA congela la caída y REANUDAR continúa sin salto de tiempo; las teclas no mueven la pieza en pausa.
+- [x] FIN y el tope del tablero muestran el modal de GAME OVER con la puntuación final; `onGameOver` se dispara una sola vez.
+- [x] JUGAR DE NUEVO empieza con tablero vacío, puntuación 0, nivel 1 y 0 líneas, sin acelerar la caída ni duplicar bucles.
+- [x] Salir y volver a `/juegos/tetris/jugar` (y Strict Mode en desarrollo) deja un único bucle de animación y un único juego de listeners.
+- [x] Escribir el nombre en el modal con flechas y espacio funciona (el motor no las bloquea cuando el foco está en `input`).
+- [x] GUARDAR PUNTUACIÓN crea una fila en `scores` con `game_id = 'tetris'` y aparece en el leaderboard de la pantalla de juego sin recargar.
+- [x] El mismo top 10 aparece en la tarjeta (mejor), el detalle, la pantalla de juego y la pestaña TETRIS de `/salon`.
+- [x] `games` contiene exactamente `asteroids` y `tetris`; `get_advisors` de seguridad no reporta avisos nuevos.
+- [x] `public/covers/tetris.png` es una captura real del juego y se ve bien en tarjeta, `MiniCard` y detalle.
+- [x] El CRT de Tetris respeta 1:2 y cabe en pantalla sin scroll vertical excesivo; el de Asteroids sigue 4:3 con el mismo ancho.
+- [x] A 375 px de ancho `/juegos`, `/juegos/tetris` y `/juegos/tetris/jugar` no tienen scroll horizontal.
+- [x] Asteroids funciona igual que antes (controles, vidas, guardado, leaderboard).
+- [x] `/juegos/<otro id>` sigue mostrando 404.
+- [x] `npm run lint` y `npm run build` terminan sin errores y la ruta `/juegos/tetris` y `/juegos/tetris/jugar` aparecen en la salida.
+- [x] `grep` de `service_role` y `sb_secret` en `app/`, `components/` y `lib/` no devuelve resultados.
 
 ## Decisiones tomadas y descartadas
 

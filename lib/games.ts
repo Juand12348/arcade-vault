@@ -31,4 +31,13 @@ export const GAMES: Game[] = [
     color: "cyan",
     aspect: "1/2",
   },
+  {
+    id: "arkanoid",
+    title: "ARKANOID",
+    short: "Rompe el muro sin perder la pelota.",
+    long: "Mueve la paleta, devuelve la pelota y destruye todos los bloques. Cinco niveles, cada uno más rápido que el anterior, y solo tres vidas para completarlos.",
+    cat: "ARCADE",
+    cover: "/covers/arkanoid.png",
+    color: "magenta",
+  },
 ];
