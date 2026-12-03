@@ -1,6 +1,6 @@
 # SPEC 09 — Arkanoid como tercer juego real
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 05 (motor + reproductor), SPEC 06 (tablas `games`/`scores`), SPEC 07 (catálogo, portada y leaderboard compartido), SPEC 08 (registro de pantallas por id)
 > **Fecha:** 2026-12-03
 > **Objetivo:** Portar el Arkanoid de `references/started-games/04-arkanoid` a un motor TypeScript, añadirlo al catálogo como `arkanoid` y conectarlo al reproductor y al leaderboard de Supabase igual que Asteroids y Tetris.
@@ -80,22 +80,22 @@ Convenciones:
 
 ## Criterios de aceptación
 
-- [ ] `/juegos/arkanoid/jugar` carga paleta, pelota y bloques del nivel 1; consola sin errores ni avisos de hidratación.
-- [ ] La paleta se mueve con ratón y con `←` `→` sin salirse del canvas; la página no hace scroll con las flechas.
-- [ ] Romper un bloque suma 10 puntos y muestra la explosión.
-- [ ] Perder la pelota resta una vida; sin vidas aparece el modal de FIN DEL JUEGO.
-- [ ] Limpiar un nivel carga el siguiente, con el HUD de Nivel actualizado; limpiar el nivel 5 termina la partida.
-- [ ] PAUSA congela el juego y REANUDAR continúa sin salto; FIN abre el modal; `onGameOver` se dispara una sola vez.
-- [ ] JUGAR DE NUEVO empieza con 0 puntos, 3 vidas y nivel 1, sin acelerar el juego.
-- [ ] Salir y volver deja un único bucle y un único juego de listeners.
-- [ ] Escribir el nombre en el modal con flechas funciona.
-- [ ] GUARDAR PUNTUACIÓN crea una fila con `game_id = 'arkanoid'` y aparece en el leaderboard sin recargar.
-- [ ] El mismo top se ve en tarjeta, detalle, pantalla de juego y `/salon`.
-- [ ] `public/covers/arkanoid.png` es una captura real y se ve bien en tarjeta, `MiniCard` y detalle.
-- [ ] A 375 px no hay scroll horizontal.
-- [ ] Asteroids y Tetris funcionan igual que antes.
-- [ ] `get_advisors` de seguridad no reporta avisos nuevos.
-- [ ] `npm run lint` y `npm run build` sin errores; `grep` de `service_role` y `sb_secret` en `app/`, `components/`, `lib/` sin resultados.
+- [x] `/juegos/arkanoid/jugar` carga paleta, pelota y bloques del nivel 1; consola sin errores ni avisos de hidratación.
+- [x] La paleta se mueve con ratón y con `←` `→` sin salirse del canvas; la página no hace scroll con las flechas.
+- [x] Romper un bloque suma 10 puntos y muestra la explosión.
+- [x] Perder la pelota resta una vida; sin vidas aparece el modal de FIN DEL JUEGO.
+- [x] Limpiar un nivel carga el siguiente, con el HUD de Nivel actualizado; limpiar el nivel 5 termina la partida.
+- [x] PAUSA congela el juego y REANUDAR continúa sin salto; FIN abre el modal; `onGameOver` se dispara una sola vez.
+- [x] JUGAR DE NUEVO empieza con 0 puntos, 3 vidas y nivel 1, sin acelerar el juego.
+- [x] Salir y volver deja un único bucle y un único juego de listeners.
+- [x] Escribir el nombre en el modal con flechas funciona.
+- [x] GUARDAR PUNTUACIÓN crea una fila con `game_id = 'arkanoid'` y aparece en el leaderboard sin recargar.
+- [x] El mismo top se ve en tarjeta, detalle, pantalla de juego y `/salon`.
+- [x] `public/covers/arkanoid.png` es una captura real y se ve bien en tarjeta, `MiniCard` y detalle.
+- [x] A 375 px no hay scroll horizontal.
+- [x] Asteroids y Tetris funcionan igual que antes.
+- [x] `get_advisors` de seguridad no reporta avisos nuevos.
+- [x] `npm run lint` y `npm run build` sin errores; `grep` de `service_role` y `sb_secret` en `app/`, `components/`, `lib/` sin resultados.
 
 ## Decisiones tomadas y descartadas
 
