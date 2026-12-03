@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, type ComponentType } from "react";
 import { Leaderboard } from "@/components/leaderboard";
+import { ArkanoidScreen } from "@/components/arkanoid-screen";
 import { AsteroidsScreen } from "@/components/asteroids-screen";
 import { TetrisScreen } from "@/components/tetris-screen";
 import type { Game } from "@/lib/games";
@@ -26,6 +27,7 @@ type ScreenProps = {
 const SCREENS: Record<string, ComponentType<ScreenProps>> = {
   asteroids: AsteroidsScreen,
   tetris: TetrisScreen,
+  arkanoid: ArkanoidScreen,
 };
 
 const fmt = (n: number) => n.toLocaleString("es-ES");
