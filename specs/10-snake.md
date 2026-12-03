@@ -1,6 +1,6 @@
 # SPEC 10 — Snake como cuarto juego real
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 05 (motor + reproductor), SPEC 06 (tablas `games`/`scores`), SPEC 07 (catálogo, portada y leaderboard compartido), SPEC 08 (registro de pantallas por id)
 > **Fecha:** 2026-12-03
 > **Objetivo:** Crear desde cero un Snake clásico con las frutas de `references/source-assets/snake-assets` e integrarlo como `snake` en el catálogo, el reproductor y el leaderboard igual que los demás juegos.
@@ -81,22 +81,22 @@ Convenciones:
 
 ## Criterios de aceptación
 
-- [ ] `/juegos/snake/jugar` muestra serpiente y fruta; consola sin errores ni avisos de hidratación.
-- [ ] Flechas y `WASD` cambian la dirección; no se puede girar 180°; la página no hace scroll.
-- [ ] Comer una fruta suma 10 puntos, alarga la serpiente y coloca otra fruta en una celda libre.
-- [ ] A las 5 frutas el HUD muestra nivel 2 y la serpiente va más rápido.
-- [ ] Chocar con la pared o consigo misma abre el modal de FIN DEL JUEGO.
-- [ ] PAUSA congela y REANUDAR continúa sin salto; FIN abre el modal; `onGameOver` se dispara una sola vez.
-- [ ] JUGAR DE NUEVO empieza con 0 puntos, nivel 1 y velocidad inicial.
-- [ ] Salir y volver deja un único bucle y un único juego de listeners.
-- [ ] Escribir el nombre en el modal con `WASD` y flechas funciona.
-- [ ] GUARDAR PUNTUACIÓN crea una fila con `game_id = 'snake'` y aparece en el leaderboard sin recargar.
-- [ ] El mismo top se ve en tarjeta, detalle, pantalla de juego y `/salon`.
-- [ ] `public/covers/snake.png` es una captura real y se ve bien en tarjeta, `MiniCard` y detalle.
-- [ ] A 375 px no hay scroll horizontal.
-- [ ] Asteroids, Tetris y Arkanoid funcionan igual que antes.
-- [ ] `get_advisors` de seguridad no reporta avisos nuevos.
-- [ ] `npm run lint` y `npm run build` sin errores; `grep` de `service_role` y `sb_secret` en `app/`, `components/`, `lib/` sin resultados.
+- [x] `/juegos/snake/jugar` muestra serpiente y fruta; consola sin errores ni avisos de hidratación.
+- [x] Flechas y `WASD` cambian la dirección; no se puede girar 180°; la página no hace scroll.
+- [x] Comer una fruta suma 10 puntos, alarga la serpiente y coloca otra fruta en una celda libre.
+- [x] A las 5 frutas el HUD muestra nivel 2 y la serpiente va más rápido.
+- [x] Chocar con la pared o consigo misma abre el modal de FIN DEL JUEGO.
+- [x] PAUSA congela y REANUDAR continúa sin salto; FIN abre el modal; `onGameOver` se dispara una sola vez.
+- [x] JUGAR DE NUEVO empieza con 0 puntos, nivel 1 y velocidad inicial.
+- [x] Salir y volver deja un único bucle y un único juego de listeners.
+- [x] Escribir el nombre en el modal con `WASD` y flechas funciona.
+- [x] GUARDAR PUNTUACIÓN crea una fila con `game_id = 'snake'` y aparece en el leaderboard sin recargar.
+- [x] El mismo top se ve en tarjeta, detalle, pantalla de juego y `/salon`.
+- [x] `public/covers/snake.png` es una captura real y se ve bien en tarjeta, `MiniCard` y detalle.
+- [x] A 375 px no hay scroll horizontal.
+- [x] Asteroids, Tetris y Arkanoid funcionan igual que antes.
+- [x] `get_advisors` de seguridad no reporta avisos nuevos.
+- [x] `npm run lint` y `npm run build` sin errores; `grep` de `service_role` y `sb_secret` en `app/`, `components/`, `lib/` sin resultados.
 
 ## Decisiones tomadas y descartadas
 
