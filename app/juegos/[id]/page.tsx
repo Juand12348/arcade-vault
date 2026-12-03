@@ -6,6 +6,9 @@ import { GAMES, type Game } from "@/lib/games";
 import { Leaderboard } from "@/components/leaderboard";
 import { getGameStats, getLeaderboard, type GameStats } from "@/lib/supabase/scores";
 
+// El await de params bloquea a propósito (404 real): se excluye de la validación de navegación instantánea.
+export const instant = false;
+
 export function generateStaticParams() {
   return GAMES.map((g) => ({ id: g.id }));
 }
@@ -36,7 +39,7 @@ function GameDetail({ game }: { game: Game }) {
     <div className="av-detail fade-in">
       <div>
         <div className="detail-cover">
-          <Image src={game.cover} alt={`Captura de ${game.title}`} fill sizes="(max-width: 900px) 100vw, 700px" style={{ objectFit: "cover" }} priority />
+          <Image src={game.cover} alt={`Captura de ${game.title}`} fill sizes="(max-width: 900px) 100vw, 700px" style={{ objectFit: "cover", objectPosition: game.aspect === "1/2" ? "center 85%" : undefined }} priority />
         </div>
         <div style={{ marginTop: 20 }} className="detail-info">
           <div className="detail-tags">

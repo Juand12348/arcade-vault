@@ -2,6 +2,9 @@ import { notFound } from "next/navigation";
 import { GamePlayer } from "@/components/game-player";
 import { GAMES } from "@/lib/games";
 
+// El await de params bloquea a propósito (404 real): se excluye de la validación de navegación instantánea.
+export const instant = false;
+
 export function generateStaticParams() {
   return GAMES.map((g) => ({ id: g.id }));
 }

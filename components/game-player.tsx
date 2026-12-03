@@ -1,16 +1,33 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ComponentType } from "react";
 import { Leaderboard } from "@/components/leaderboard";
 import { AsteroidsScreen } from "@/components/asteroids-screen";
+import { TetrisScreen } from "@/components/tetris-screen";
 import type { Game } from "@/lib/games";
 import { useSession } from "@/lib/session";
 import { fetchLeaderboard } from "@/lib/supabase/fetch-leaderboard";
 import type { LeaderboardRow } from "@/lib/supabase/scores";
 import { submitScore } from "@/lib/supabase/submit-score";
 
-const LIVES = 3;
+type ScreenProps = {
+  paused: boolean;
+  runId: number;
+  endSignal: number;
+  onScore: (n: number) => void;
+  onLives: (n: number) => void;
+  onLevel: (n: number) => void;
+  onLines: (n: number) => void;
+  onGameOver: (finalScore: number) => void;
+};
+
+// Cada juego del catálogo (lib/games.ts) necesita aquí su pantalla.
+const SCREENS: Record<string, ComponentType<ScreenProps>> = {
+  asteroids: AsteroidsScreen,
+  tetris: TetrisScreen,
+};
+
 const fmt = (n: number) => n.toLocaleString("es-ES");
 
 export function GamePlayer({ game }: { game: Game }) {
@@ -23,13 +40,15 @@ export function GamePlayer({ game }: { game: Game }) {
   const [saveError, setSaveError] = useState(false);
   // null = usar el nombre de la sesión (que se carga tras hidratar) o "INVITADO".
   const [edited, setEdited] = useState<string | null>(null);
-  const [lives, setLives] = useState(LIVES);
-  const [engineLevel, setEngineLevel] = useState(1);
+  // null = el juego no emite ese dato y el HUD no lo muestra.
+  const [lives, setLives] = useState<number | null>(null);
+  const [level, setLevel] = useState<number | null>(null);
+  const [lines, setLines] = useState<number | null>(null);
   const [runId, setRunId] = useState(0);
   const [endSignal, setEndSignal] = useState(0);
 
   const name = edited ?? user?.name ?? "INVITADO";
-  const level = engineLevel;
+  const Screen = SCREENS[game.id];
 
   // null = cargando; se conservan las filas anteriores mientras se recarga tras guardar.
   const [board, setBoard] = useState<{ rows: LeaderboardRow[]; error: boolean } | null>(null);
@@ -83,14 +102,24 @@ export function GamePlayer({ game }: { game: Game }) {
             <div className="l">Puntuación</div>
             <div className="v">{fmt(score)}</div>
           </div>
-          <div className="hud-stat lives">
-            <div className="l">Vidas</div>
-            <div className="v">{"♥ ".repeat(lives).trim()}</div>
-          </div>
-          <div className="hud-stat level">
-            <div className="l">Nivel</div>
-            <div className="v">{String(level).padStart(2, "0")}</div>
-          </div>
+          {lives !== null && (
+            <div className="hud-stat lives">
+              <div className="l">Vidas</div>
+              <div className="v">{"♥ ".repeat(lives).trim()}</div>
+            </div>
+          )}
+          {level !== null && (
+            <div className="hud-stat level">
+              <div className="l">Nivel</div>
+              <div className="v">{String(level).padStart(2, "0")}</div>
+            </div>
+          )}
+          {lines !== null && (
+            <div className="hud-stat">
+              <div className="l">Líneas</div>
+              <div className="v">{lines}</div>
+            </div>
+          )}
         </div>
         <div className="hud-actions">
           <button className="btn yellow" onClick={() => setPaused((p) => !p)}>
@@ -105,15 +134,16 @@ export function GamePlayer({ game }: { game: Game }) {
         </div>
       </div>
 
-      <div className="crt">
+      <div className={game.aspect === "1/2" ? "crt tall" : "crt"}>
         <div className="crt-screen">
-          <AsteroidsScreen
+          <Screen
             paused={paused}
             runId={runId}
             endSignal={endSignal}
             onScore={setScore}
             onLives={setLives}
-            onLevel={setEngineLevel}
+            onLevel={setLevel}
+            onLines={setLines}
             onGameOver={(final) => {
               setScore(final);
               setOver(true);
