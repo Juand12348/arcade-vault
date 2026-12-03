@@ -5,6 +5,7 @@ import { useEffect, useState, type ComponentType } from "react";
 import { Leaderboard } from "@/components/leaderboard";
 import { ArkanoidScreen } from "@/components/arkanoid-screen";
 import { AsteroidsScreen } from "@/components/asteroids-screen";
+import { SnakeScreen } from "@/components/snake-screen";
 import { TetrisScreen } from "@/components/tetris-screen";
 import type { Game } from "@/lib/games";
 import { useSession } from "@/lib/session";
@@ -28,6 +29,7 @@ const SCREENS: Record<string, ComponentType<ScreenProps>> = {
   asteroids: AsteroidsScreen,
   tetris: TetrisScreen,
   arkanoid: ArkanoidScreen,
+  snake: SnakeScreen,
 };
 
 const fmt = (n: number) => n.toLocaleString("es-ES");
