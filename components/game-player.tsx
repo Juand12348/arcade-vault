@@ -134,7 +134,7 @@ export function GamePlayer({ game }: { game: Game }) {
         </div>
       </div>
 
-      <div className="crt">
+      <div className={game.aspect === "1/2" ? "crt tall" : "crt"}>
         <div className="crt-screen">
           <Screen
             paused={paused}

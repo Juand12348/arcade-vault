@@ -8,6 +8,7 @@ export type Game = {
   cat: Category;
   cover: string; // ruta en /public
   color: "cyan" | "magenta" | "yellow" | "green";
+  aspect?: "4/3" | "1/2"; // pantalla del CRT; por defecto "4/3"
 };
 
 export const GAMES: Game[] = [
