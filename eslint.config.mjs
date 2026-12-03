@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Prototipo de referencia (React por CDN), no es código de la app.
     "references/**",
+    // Metadatos de macOS (._*), no son código.
+    "__MACOSX/**",
   ]),
 ]);
 

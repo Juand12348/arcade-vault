@@ -26,7 +26,7 @@ export function GameCard({ game, best }: { game: Game; best: number | null }) {
   return (
     <div ref={tiltRef} className="card" onMouseMove={onMove} onMouseLeave={onLeave} onClick={() => router.push(`/juegos/${game.id}`)}>
       <div className="cover">
-        <Image src={game.cover} alt={`Captura de ${game.title}`} fill sizes="(max-width: 700px) 100vw, 400px" style={{ objectFit: "cover" }} />
+        <Image src={game.cover} alt={`Captura de ${game.title}`} fill sizes="(max-width: 700px) 100vw, 400px" style={{ objectFit: "cover", objectPosition: game.aspect === "1/2" ? "center 85%" : undefined }} />
         <div className="label">{game.cat}</div>
       </div>
       <div className="meta">
