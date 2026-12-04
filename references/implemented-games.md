@@ -1,0 +1,37 @@
+# Juegos implementados
+
+Todos puntúan en la tabla `scores` de Supabase. Ninguno tiene sonido ni controles táctiles/gamepad.
+
+| `id` | Categoría / color | Canvas | HUD extra | Controles |
+|---|---|---|---|---|
+| `asteroids` | SHOOTER / yellow | 800×600 | Vidas, nivel | `←` `→` rotar, `↑` propulsar, Espacio disparar |
+| `tetris` | PUZZLE / cyan | 300×600 (`aspect: "1/2"`) | Nivel, líneas | `←` `→` mover, `↑`/`X` rotar, `↓` bajar, Espacio caída |
+| `arkanoid` | ARCADE / magenta | 800×600 | Vidas, nivel | `←` `→` o ratón |
+| `snake` | ARCADE / green | 800×600 | Nivel | Flechas o `WASD` |
+
+## Asteroids
+
+- Spec: `specs/05-asteroids-rocas.md`. Origen: `references/started-games/02-asteroids`.
+- 3 vidas. Los asteroides se dividen: 20 puntos el grande, 50 el mediano, 100 el pequeño.
+- Power-up de triple disparo (5 s).
+
+## Tetris
+
+- Spec: `specs/08-tetris.md`. Origen: `references/started-games/03-tetris`.
+- Tablero 10×20, 8 piezas (incluida la «tuerca» 3×3), pieza fantasma y siguiente pieza dentro del canvas.
+- Líneas: 100/300/500/800 × nivel. +1 por fila en soft drop, +2 en hard drop.
+- Sube de nivel cada 10 líneas.
+
+## Arkanoid
+
+- Spec: `specs/09-arkanoid.md`. Origen: `references/started-games/04-arkanoid`.
+- 3 vidas, 10 puntos por bloque.
+- 5 niveles (`lib/arkanoid/levels.ts`), cada uno más rápido. Termina al perder las vidas o completar el nivel 5.
+- Sprites en `public/arkanoid/`.
+
+## Snake
+
+- Spec: `specs/10-snake.md`. Creado desde cero.
+- Rejilla 20×15, 10 puntos por fruta. Nivel y velocidad suben cada 5 frutas.
+- Una sola vida.
+- Frutas en `public/snake/fruits.png` y `lib/snake/sprites.ts` (origen: `references/source-assets/snake-assets`).
