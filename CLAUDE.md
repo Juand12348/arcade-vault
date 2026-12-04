@@ -70,7 +70,7 @@ El detalle de cada juego (controles, canvas, HUD, puntuación y origen) está en
 
 Ver `.env.example`: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `SUPABASE_DB_PASSWORD`. Las claves secretas nunca llevan el prefijo `NEXT_PUBLIC_`.
 
-## Referencias
+## Referencias 
 
 `references/` (excluida de Prettier): `implemented-games/` (documentación de los juegos), `started-games/` (juegos originales), `source-assets/` y `templates/` (maquetas de diseño).
 
