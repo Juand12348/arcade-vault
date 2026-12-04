@@ -4,27 +4,78 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Proyecto
 
-Arcade Vault: plataforma para jugar online y competir por la mayor cantidad de puntos. Está en fase inicial (solo el scaffold de Create Next App); el README indica que se sigue Spec Driven Design (`/spec` y `/spec-impl`) con las skills de `Klerith/fernando-skills`.
+Arcade Vault: plataforma para jugar online y competir por la mayor cantidad de puntos. Tiene cuatro juegos reales (Asteroids, Tetris, Arkanoid y Snake) con leaderboard en Supabase.
 
 ## Comandos
 
 - `npm run dev` — servidor de desarrollo
 - `npm run build` / `npm start` — build y servidor de producción
 - `npm run lint` — ESLint (flat config en `eslint.config.mjs`)
-- No hay framework de tests configurado todavía.
+- No hay framework de tests configurado: se verifica con lint, build y Playwright MCP (capturas en `./playwright-sreenshots`, ignorada por git).
 
 ## Next.js no es el que conoces
 
 `AGENTS.md` advierte que esta versión (Next 16.4, React 19.3) tiene cambios incompatibles con lo que conoces. Antes de escribir código, lee la guía relevante en `node_modules/next/dist/docs/` (`01-app`, `02-pages`, `03-architecture`, `04-community`) y respeta los avisos de deprecación.
 
+## Flujo de trabajo: Spec Driven Design
+
+- Specs numeradas en `specs/NN-slug.md` (en español); de la 01 a la 10 son la historia del proyecto.
+- Se redactan con `/spec` y se implementan con `/spec-impl` (skills de `Klerith/fernando-skills`, instaladas en `~/.claude/skills/`).
+- `specs/.spec-config.yml`: `AutoCreateBranch: true` (rama `spec-NN-slug`), `AutoCommitSteps: false`.
+
 ## Skills
 
-Usa siempre /frontend-design para diseñar la interfaz de usuario
+- Usa siempre `/frontend-design` para diseñar la interfaz de usuario.
+- `/integrar-juego` (`.claude/skills/integrar-juego/`): porta o crea un juego, lo integra en el reproductor y lo conecta al leaderboard. Úsala para cualquier juego nuevo.
+- `/spec` y `/spec-impl`: ver el flujo de arriba.
 
+## Hooks y MCP
+
+- Hook `PostToolUse` en `Write|Edit` (`.claude/hooks/format-lint.mjs`): Prettier en el archivo tocado y `eslint --fix` en JS/TS. Los errores de ESLint vuelven como contexto.
+- MCP `supabase` (`.mcp.json`): migraciones y consultas contra el proyecto remoto. No hay carpeta local de migraciones ni Supabase CLI.
+
+## Funcionalidades
+
+| Ruta                 | Qué hace                                                                                        |
+| -------------------- | ----------------------------------------------------------------------------------------------- |
+| `/`                  | Home. Sus cifras y rankings son datos de ejemplo (`lib/home-data.ts`)                           |
+| `/juegos`            | Biblioteca con portada y mejor puntuación real                                                  |
+| `/juegos/[id]`       | Detalle: mejor global, partidas guardadas y top 10                                              |
+| `/juegos/[id]/jugar` | Reproductor: HUD, pausa, FIN, guardar puntuación y top 10                                       |
+| `/salon`             | Salón de la Fama: una pestaña por fila de `games` (`?juego=<id>`)                               |
+| `/acerca`            | Información y formulario de contacto (server action con Resend y honeypot)                      |
+| `/auth`              | Sesión **simulada**: solo un nombre en `localStorage` (`lib/session.tsx`). No hay Supabase Auth |
+
+## Arquitectura de juegos
+
+- Catálogo: `lib/games.ts` (`GAMES`). Rutas, tarjetas, Home y detalle salen de ahí.
+- Motor: `lib/<id>/engine.ts`, `create<Juego>(canvas, callbacks)` → `{ pause, resume, restart, end, destroy }`. Sin globals de módulo ni `document`; quita listeners y `requestAnimationFrame` en `destroy()`; `dt` con tope de 50 ms.
+- Pantalla: `components/<id>-screen.tsx`, monta el motor y traduce las props `paused`, `runId` y `endSignal`.
+- Registro: mapa `SCREENS` en `components/game-player.tsx`. El HUD muestra vidas, nivel y líneas solo si el juego los emite.
+- Portada en `public/covers/<id>.png`; assets del juego en `public/<id>/`.
+- Cada juego necesita además su fila en `public.games` (mismo `id`).
+
+## Juegos implementados
+
+El detalle de cada juego (controles, canvas, HUD, puntuación y origen) está en `references/implemented-games/juegos.md`. Léelo antes de tocar un juego y actualízalo al añadir o cambiar uno.
+
+## Supabase
+
+- Tablas `games` (`id`, `title`) y `scores` (`game_id`, `name` de 1–10 caracteres, `score` entre 0 y 10000000). RLS: lectura pública e inserción anónima solo en `scores`; sin `update` ni `delete`.
+- Lecturas en servidor: `lib/supabase/scores.ts` (`getLeaderboard`, `getGameStats`, `getGames`). En cliente: `fetch-leaderboard.ts` y `submit-score.ts`.
+- No hay antitrampas ni `proxy.ts` para refrescar sesión.
+
+## Variables de entorno
+
+Ver `.env.example`: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `SUPABASE_DB_PASSWORD`. Las claves secretas nunca llevan el prefijo `NEXT_PUBLIC_`.
+
+## Referencias
+
+`references/` (excluida de Prettier): `implemented-games/` (documentación de los juegos), `started-games/` (juegos originales), `source-assets/` y `templates/` (maquetas de diseño).
 
 ## Arquitectura / configuración no obvia
 
-- App Router en `app/` (`layout.tsx`, `page.tsx`, `globals.css`). Alias `@/*` apunta a la raíz del repo.
-- `next.config.ts` activa flags experimentales: `cacheComponents: true`, `partialPrefetching: true` y `experimental.agentFeedback`. `cacheComponents` cambia el modelo de caché/renderizado: consulta la documentación local antes de usar fetch, datos dinámicos o `use cache`.
+- App Router en `app/`. Alias `@/*` apunta a la raíz del repo.
+- `next.config.ts` activa `cacheComponents: true`, `partialPrefetching: true` y `experimental.agentFeedback`. `cacheComponents` cambia el modelo de caché/renderizado: consulta la documentación local antes de usar fetch, datos dinámicos o `use cache`.
 - Tailwind CSS v4 se procesa vía `@tailwindcss/turbopack` mediante una regla de Turbopack en `next.config.ts` (no hay `postcss.config`); los tokens de tema están en `app/globals.css` con `@theme inline`.
-- Se usan los tipos globales de props de Next (`LayoutProps<"/">` en `app/layout.tsx`), sin importarlos.
+- Se usan los tipos globales de props de Next (`LayoutProps<"/">`, `PageProps<"/salon">`), sin importarlos.
