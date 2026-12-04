@@ -57,7 +57,8 @@ Arcade Vault: plataforma para jugar online y competir por la mayor cantidad de p
 
 ## Juegos implementados
 
-El detalle de cada juego (controles, canvas, HUD, puntuación y origen) está en `references/implemented-games/juegos.md`. Léelo antes de tocar un juego y actualízalo al añadir o cambiar uno.
+El detalle de cada juego (controles, canvas, HUD, puntuación y origen) está en `references\implemented-games.md`. Léelo antes de tocar un juego y actualízalo al añadir o cambiar uno.
+
 
 ## Supabase
 
