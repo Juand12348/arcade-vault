@@ -9,6 +9,7 @@ import { SnakeScreen } from "@/components/snake-screen";
 import { TetrisScreen } from "@/components/tetris-screen";
 import type { Game } from "@/lib/games";
 import { useSession } from "@/lib/session";
+import { DEFAULT_SKIN, SKINS, type SkinId } from "@/lib/skins";
 import { fetchLeaderboard } from "@/lib/supabase/fetch-leaderboard";
 import type { LeaderboardRow } from "@/lib/supabase/scores";
 import { submitScore } from "@/lib/supabase/submit-score";
@@ -17,6 +18,7 @@ type ScreenProps = {
   paused: boolean;
   runId: number;
   endSignal: number;
+  skin: SkinId;
   onScore: (n: number) => void;
   onLives: (n: number) => void;
   onLevel: (n: number) => void;
@@ -31,6 +33,9 @@ const SCREENS: Record<string, ComponentType<ScreenProps>> = {
   arkanoid: ArkanoidScreen,
   snake: SnakeScreen,
 };
+
+// Juegos cuya pantalla ya aplica la prop skin; solo en ellos sale el selector.
+const SKINNED = new Set(["asteroids"]);
 
 const fmt = (n: number) => n.toLocaleString("es-ES");
 
@@ -51,11 +56,37 @@ export function GamePlayer({ game }: { game: Game }) {
   const [runId, setRunId] = useState(0);
   const [endSignal, setEndSignal] = useState(0);
 
+  const [skin, setSkin] = useState<SkinId>(DEFAULT_SKIN);
+  const skinKey = `av_skin_${game.id}`;
+
+  useEffect(() => {
+    let saved: string | null = null;
+    try {
+      saved = localStorage.getItem(skinKey);
+    } catch {
+      // localStorage no disponible: skin por defecto.
+    }
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- leer localStorage solo es posible en cliente
+    setSkin(SKINS.find((s) => s.id === saved)?.id ?? DEFAULT_SKIN);
+  }, [skinKey]);
+
+  const chooseSkin = (id: SkinId) => {
+    setSkin(id);
+    try {
+      localStorage.setItem(skinKey, id);
+    } catch {
+      // modo privado: la elección dura lo que dure la página.
+    }
+  };
+
   const name = edited ?? user?.name ?? "INVITADO";
   const Screen = SCREENS[game.id];
 
   // null = cargando; se conservan las filas anteriores mientras se recarga tras guardar.
-  const [board, setBoard] = useState<{ rows: LeaderboardRow[]; error: boolean } | null>(null);
+  const [board, setBoard] = useState<{
+    rows: LeaderboardRow[];
+    error: boolean;
+  } | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
@@ -138,12 +169,42 @@ export function GamePlayer({ game }: { game: Game }) {
         </div>
       </div>
 
+      {SKINNED.has(game.id) && (
+        <div
+          role="group"
+          aria-label="Skin"
+          style={{
+            display: "flex",
+            gap: 10,
+            flexWrap: "wrap",
+            justifyContent: "center",
+            marginBottom: 18,
+          }}
+        >
+          {SKINS.map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              className={skin === s.id ? "btn yellow" : "btn ghost"}
+              aria-pressed={skin === s.id}
+              onClick={(e) => {
+                e.currentTarget.blur(); // que Espacio y flechas sigan siendo del juego
+                chooseSkin(s.id);
+              }}
+            >
+              {s.label}
+            </button>
+          ))}
+        </div>
+      )}
+
       <div className={game.aspect === "1/2" ? "crt tall" : "crt"}>
         <div className="crt-screen">
           <Screen
             paused={paused}
             runId={runId}
             endSignal={endSignal}
+            skin={skin}
             onScore={setScore}
             onLives={setLives}
             onLevel={setLevel}

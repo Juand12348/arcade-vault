@@ -14,6 +14,7 @@ Todos puntúan en la tabla `scores` de Supabase. Ninguno tiene sonido ni control
 - Spec: `specs/05-asteroids-rocas.md`. Origen: `references/started-games/02-asteroids`.
 - 3 vidas. Los asteroides se dividen: 20 puntos el grande, 50 el mediano, 100 el pequeño.
 - Power-up de triple disparo (5 s).
+- Skins `clasico` (por defecto), `neon` y `retro` (`lib/asteroids/skins.ts`). Se eligen con los botones sobre la pantalla; se guardan en `localStorage` (`av_skin_asteroids`).
 
 ## Tetris
 
