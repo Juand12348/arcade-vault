@@ -110,15 +110,15 @@ export function createArkanoid(
   const onKeyUp = (e: KeyboardEvent) => {
     if (e.key === "ArrowLeft" || e.key === "ArrowRight") keys[e.key] = false;
   };
-  const onMouseMove = (e: MouseEvent) => {
+  const onPointerMove = (e: PointerEvent) => {
     if (paused || over) return;
     const rect = canvas.getBoundingClientRect();
-    const mouseX = (e.clientX - rect.left) * (W / rect.width);
-    paddle.x = clampPaddle(mouseX - paddle.w / 2);
+    const pointerX = (e.clientX - rect.left) * (W / rect.width);
+    paddle.x = clampPaddle(pointerX - paddle.w / 2);
   };
   window.addEventListener("keydown", onKeyDown);
   window.addEventListener("keyup", onKeyUp);
-  canvas.addEventListener("mousemove", onMouseMove);
+  canvas.addEventListener("pointermove", onPointerMove);
 
   function update(dt: number) {
     // Las explosiones terminan su animación aunque la partida haya acabado.
@@ -335,7 +335,7 @@ export function createArkanoid(
       sheet.onload = null;
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
-      canvas.removeEventListener("mousemove", onMouseMove);
+      canvas.removeEventListener("pointermove", onPointerMove);
     },
   };
 }
