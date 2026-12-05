@@ -1034,6 +1034,40 @@ a {
   grid-area: wide;
 }
 
+/* skin: tres botones con ratón, desplegable dentro del HUD en táctil */
+.skin-buttons {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 18px;
+}
+.skin-select {
+  display: none;
+}
+@media (pointer: coarse) {
+  .skin-buttons {
+    display: none;
+  }
+  .skin-select {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--pixel);
+    font-size: 8px;
+    color: var(--ink-dim);
+  }
+  .skin-select select {
+    min-height: 40px;
+    padding: 0 8px;
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 16px; /* menos de 16px hace zoom al enfocar en iOS */
+  }
+}
+
 /* game over modal */
 .modal-bd {
   position: fixed;
