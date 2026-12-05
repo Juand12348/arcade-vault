@@ -7,6 +7,7 @@ import { ArkanoidScreen } from "@/components/arkanoid-screen";
 import { AsteroidsScreen } from "@/components/asteroids-screen";
 import { SnakeScreen } from "@/components/snake-screen";
 import { TetrisScreen } from "@/components/tetris-screen";
+import { TouchControls } from "@/components/touch-controls";
 import type { Game } from "@/lib/games";
 import { useSession } from "@/lib/session";
 import { DEFAULT_SKIN, SKINS, type SkinId } from "@/lib/skins";
@@ -244,6 +245,8 @@ export function GamePlayer({ game }: { game: Game }) {
           <span>CARGA · 1MB</span>
         </div>
       </div>
+
+      <TouchControls gameId={game.id} active={!paused && !over} />
 
       <div style={{ marginTop: 28 }}>
         <Leaderboard
