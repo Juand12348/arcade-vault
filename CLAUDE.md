@@ -34,6 +34,8 @@ Arcade Vault: plataforma para jugar online y competir por la mayor cantidad de p
 - `@game-planner` (`.claude/agents/game-planner.md`): planifica y decide qué juego nuevo encaja en la plataforma; no implementa. Úsalo para sugerir, evaluar, aceptar o descartar juegos, antes de `/integrar-juego`.
 - Su memoria es `references/game-suggestions-todo.md` (Pendientes, Aceptados, Implementados, Descartados). No borres entradas: solo cambian de sección.
 
+- `@game-jam` (`.claude/agents/game-jam.md`): recibe un tema, diseña un juego arcade nuevo y escribe al menos dos specs en `specs/game-jam/<id>/`, fuera de la numeración `NN-slug`. No implementa.
+
 ## Hooks y MCP
 
 - Hook `PostToolUse` en `Write|Edit` (`.claude/hooks/format-lint.mjs`): Prettier en el archivo tocado y `eslint --fix` en JS/TS. Los errores de ESLint vuelven como contexto.
