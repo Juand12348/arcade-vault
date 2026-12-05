@@ -1,3 +1,6 @@
+import { DEFAULT_SKIN, type SkinId } from "@/lib/skins";
+import { ARKANOID_SKINS } from "./skins";
+
 // Motor de Arkanoid portado de references/started-games/04-arkanoid/game.js.
 // Sin globals de módulo: todo el estado vive en la clausura de createArkanoid.
 import { LEVELS, type BlockColor } from "./levels";
@@ -14,6 +17,7 @@ export type ArkanoidEngine = {
   resume(): void;
   restart(): void; // reinicia puntuación, vidas y nivel
   end(): void; // fuerza el fin de partida (botón FIN)
+  setSkin(skin: SkinId): void; // solo aspecto; no reinicia la partida
   destroy(): void; // quita listeners y cancela requestAnimationFrame
 };
 
@@ -50,6 +54,7 @@ export function createArkanoid(
   callbacks: ArkanoidCallbacks,
 ): ArkanoidEngine {
   const ctx = canvas.getContext("2d")!;
+  let pal = ARKANOID_SKINS[DEFAULT_SKIN];
   const paddle = { x: 0, y: 560, w: 81, h: 14 };
   const ball = { x: 0, y: 0, w: 16, h: 16, vx: 0, vy: 0 };
   const keys = { ArrowLeft: false, ArrowRight: false };
@@ -183,10 +188,58 @@ export function createArkanoid(
 
   const sheet = new Image();
 
+  function fill(color: string, x: number, y: number, w: number, h: number) {
+    ctx.fillStyle = color;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = pal.glow;
+    ctx.fillRect(x, y, w, h);
+    ctx.shadowBlur = 0;
+  }
+
+  // Skins sin sprites: mismas cajas que el original, dibujadas con formas.
+  function drawShapes() {
+    for (const b of blocks) {
+      fill(pal.blocks[b.color], b.x + 2, b.y + 2, BLOCK_W - 4, BLOCK_H - 4);
+      if (pal.pixel)
+        fill("rgba(0,0,0,0.35)", b.x + 6, b.y + BLOCK_H - 8, BLOCK_W - 12, 4);
+    }
+    for (const exp of explosions) {
+      // Ocho fragmentos que encogen a lo largo de la explosión.
+      const frame = Math.min(Math.floor((exp.elapsed / EXPLOSION_MS) * 4), 3);
+      const size = 12 - frame * 3;
+      for (let i = 0; i < 8; i++)
+        fill(
+          pal.blocks[exp.color],
+          exp.x + (i % 4) * 16 + (16 - size) / 2,
+          exp.y + Math.floor(i / 4) * 12 + (12 - size) / 2,
+          size,
+          size,
+        );
+    }
+    fill(pal.paddle, paddle.x, paddle.y, paddle.w, paddle.h);
+    fill(pal.paddleEnd, paddle.x, paddle.y, 8, paddle.h);
+    fill(pal.paddleEnd, paddle.x + paddle.w - 8, paddle.y, 8, paddle.h);
+    if (pal.pixel) return fill(pal.ball, ball.x, ball.y, ball.w, ball.h);
+    ctx.fillStyle = pal.ball;
+    ctx.shadowColor = pal.ball;
+    ctx.shadowBlur = pal.glow;
+    ctx.beginPath();
+    ctx.arc(
+      ball.x + ball.w / 2,
+      ball.y + ball.h / 2,
+      ball.w / 2,
+      0,
+      Math.PI * 2,
+    );
+    ctx.fill();
+    ctx.shadowBlur = 0;
+  }
+
   function draw() {
     if (!loaded) return;
-    ctx.fillStyle = "#000";
+    ctx.fillStyle = pal.bg;
     ctx.fillRect(0, 0, W, H);
+    if (!pal.sprites) return drawShapes();
     for (const b of blocks)
       ctx.drawImage(
         sheet,
@@ -272,6 +325,10 @@ export function createArkanoid(
     },
     restart: initGame,
     end: finish,
+    setSkin(skin) {
+      pal = ARKANOID_SKINS[skin];
+      draw();
+    },
     destroy() {
       cancelAnimationFrame(raf);
       paused = true;

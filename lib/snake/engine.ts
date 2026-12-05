@@ -1,4 +1,6 @@
 // Snake clásico. Sin globals de módulo: todo el estado vive en la clausura de createSnake.
+import { DEFAULT_SKIN, type SkinId } from "@/lib/skins";
+import { SNAKE_SKINS } from "./skins";
 import { FRUITS, FRUIT_H, FRUIT_SHEET, FRUIT_Y } from "./sprites";
 
 export type SnakeCallbacks = {
@@ -12,6 +14,7 @@ export type SnakeEngine = {
   resume(): void;
   restart(): void; // reinicia puntuación, nivel y velocidad
   end(): void; // fuerza el fin de partida (botón FIN)
+  setSkin(skin: SkinId): void; // solo aspecto; no reinicia la partida
   destroy(): void; // quita listeners y cancela requestAnimationFrame
 };
 
@@ -21,6 +24,17 @@ const CELL = 40;
 const COLS = W / CELL;
 const ROWS = H / CELL;
 const FRUIT_SIZE = 36; // lado de la caja donde se encaja el sprite
+// Fruta de la skin retro: cada "#" es un bloque de 4 px.
+const PIXEL_FRUIT = [
+  "....##..",
+  "...#....",
+  ".##.##..",
+  "########",
+  "########",
+  "########",
+  ".######.",
+  "..#..#..",
+];
 
 type Point = { x: number; y: number };
 
@@ -45,6 +59,7 @@ export function createSnake(
   callbacks: SnakeCallbacks,
 ): SnakeEngine {
   const ctx = canvas.getContext("2d")!;
+  let pal = SNAKE_SKINS[DEFAULT_SKIN];
 
   let snake: Point[] = []; // la cabeza es snake[0]
   let dir = RIGHT;
@@ -123,22 +138,39 @@ export function createSnake(
   const sheet = new Image();
 
   function draw() {
-    ctx.fillStyle = "#07090f";
+    ctx.fillStyle = pal.bg;
     ctx.fillRect(0, 0, W, H);
 
-    ctx.fillStyle = "#39ff14";
     snake.forEach((p, i) => {
-      ctx.globalAlpha = i === 0 ? 1 : 0.75;
+      const color = i === 0 ? pal.head : pal.body;
+      ctx.fillStyle = color;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = pal.glow;
+      ctx.globalAlpha = i === 0 ? 1 : pal.bodyAlpha;
       ctx.fillRect(p.x * CELL + 2, p.y * CELL + 2, CELL - 4, CELL - 4);
+      if (pal.pixel) {
+        ctx.fillStyle = pal.bg;
+        ctx.fillRect(p.x * CELL + 16, p.y * CELL + 16, 8, 8);
+      }
     });
+    ctx.shadowBlur = 0;
     ctx.globalAlpha = 1;
 
     // Con el tablero lleno no queda fruta que dibujar.
     if (snake.length === COLS * ROWS) return;
     const cx = fruit.x * CELL + CELL / 2;
     const cy = fruit.y * CELL + CELL / 2;
+    if (pal.pixel) {
+      ctx.fillStyle = pal.fruit;
+      PIXEL_FRUIT.forEach((row, r) => {
+        for (let c = 0; c < row.length; c++)
+          if (row[c] === "#")
+            ctx.fillRect(cx - 16 + c * 4, cy - 16 + r * 4, 4, 4);
+      });
+      return;
+    }
     if (!sheet.complete || !sheet.naturalWidth) {
-      ctx.fillStyle = "#ff2d55";
+      ctx.fillStyle = pal.fruit;
       ctx.fillRect(cx - 12, cy - 12, 24, 24);
       return;
     }
@@ -146,6 +178,10 @@ export function createSnake(
     const scale = FRUIT_SIZE / Math.max(sw, FRUIT_H);
     const dw = sw * scale;
     const dh = FRUIT_H * scale;
+    // El halo no depende de ctx.filter, que no todos los navegadores soportan.
+    ctx.filter = pal.fruitFilter;
+    ctx.shadowColor = pal.fruit;
+    ctx.shadowBlur = pal.glow;
     ctx.drawImage(
       sheet,
       sx,
@@ -157,6 +193,8 @@ export function createSnake(
       dw,
       dh,
     );
+    ctx.filter = "none";
+    ctx.shadowBlur = 0;
   }
 
   function initGame() {
@@ -212,6 +250,10 @@ export function createSnake(
     },
     restart: initGame,
     end: finish,
+    setSkin(skin) {
+      pal = SNAKE_SKINS[skin];
+      draw();
+    },
     destroy() {
       cancelAnimationFrame(raf);
       paused = true;
