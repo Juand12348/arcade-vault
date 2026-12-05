@@ -33,6 +33,11 @@ const PADS: Record<string, Partial<Record<Slot, Binding>>> = {
   snake: arrows,
 };
 
+// El motor de Tetris mueve una vez por keydown: el mando imita la repetición del teclado.
+const REPEATS = new Set(["ArrowLeft", "ArrowRight", "ArrowDown"]);
+const REPEAT_DELAY = 170;
+const REPEAT_EVERY = 50;
+
 const DPAD: [Slot, string][] = [
   ["up", "▲"],
   ["left", "◀"],
@@ -56,23 +61,40 @@ export function TouchControls({
   gameId: string;
   active: boolean;
 }) {
-  const held = useRef(new Set<string>());
+  // Tecla pulsada → temporizador de su repetición (undefined si no repite).
+  const held = useRef(new Map<string, number | undefined>());
   const pad = PADS[gameId] ?? {};
 
   const press = (code: string) => {
     if (!active || held.current.has(code)) return;
-    held.current.add(code);
+    const repeat = (delay: number) =>
+      window.setTimeout(() => {
+        emit("keydown", code);
+        held.current.set(code, repeat(REPEAT_EVERY));
+      }, delay);
     emit("keydown", code);
+    held.current.set(
+      code,
+      gameId === "tetris" && REPEATS.has(code)
+        ? repeat(REPEAT_DELAY)
+        : undefined,
+    );
   };
   const release = (code: string) => {
-    if (held.current.delete(code)) emit("keyup", code);
+    if (!held.current.has(code)) return;
+    window.clearTimeout(held.current.get(code));
+    held.current.delete(code);
+    emit("keyup", code);
   };
 
   // Suelta todo al pausar, terminar, desmontar o perder el foco de la app.
   useEffect(() => {
     const keys = held.current;
     const releaseAll = () => {
-      keys.forEach((code) => emit("keyup", code));
+      keys.forEach((timer, code) => {
+        window.clearTimeout(timer);
+        emit("keyup", code);
+      });
       keys.clear();
     };
     window.addEventListener("blur", releaseAll);
