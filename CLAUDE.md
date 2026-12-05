@@ -29,6 +29,11 @@ Arcade Vault: plataforma para jugar online y competir por la mayor cantidad de p
 - `/integrar-juego` (`.claude/skills/integrar-juego/`): porta o crea un juego, lo integra en el reproductor y lo conecta al leaderboard. Úsala para cualquier juego nuevo.
 - `/spec` y `/spec-impl`: ver el flujo de arriba.
 
+## Agentes
+
+- `@game-planner` (`.claude/agents/game-planner.md`): planifica y decide qué juego nuevo encaja en la plataforma; no implementa. Úsalo para sugerir, evaluar, aceptar o descartar juegos, antes de `/integrar-juego`.
+- Su memoria es `references/game-suggestions-todo.md` (Pendientes, Aceptados, Implementados, Descartados). No borres entradas: solo cambian de sección.
+
 ## Hooks y MCP
 
 - Hook `PostToolUse` en `Write|Edit` (`.claude/hooks/format-lint.mjs`): Prettier en el archivo tocado y `eslint --fix` en JS/TS. Los errores de ESLint vuelven como contexto.
@@ -59,7 +64,6 @@ Arcade Vault: plataforma para jugar online y competir por la mayor cantidad de p
 
 El detalle de cada juego (controles, canvas, HUD, puntuación y origen) está en `references\implemented-games.md`. Léelo antes de tocar un juego y actualízalo al añadir o cambiar uno.
 
-
 ## Supabase
 
 - Tablas `games` (`id`, `title`) y `scores` (`game_id`, `name` de 1–10 caracteres, `score` entre 0 y 10000000). RLS: lectura pública e inserción anónima solo en `scores`; sin `update` ni `delete`.
@@ -70,9 +74,9 @@ El detalle de cada juego (controles, canvas, HUD, puntuación y origen) está en
 
 Ver `.env.example`: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `SUPABASE_DB_PASSWORD`. Las claves secretas nunca llevan el prefijo `NEXT_PUBLIC_`.
 
-## Referencias 
+## Referencias
 
-`references/` (excluida de Prettier): `implemented-games/` (documentación de los juegos), `started-games/` (juegos originales), `source-assets/` y `templates/` (maquetas de diseño).
+`references/` (excluida de Prettier): `implemented-games.md` (documentación de los juegos), `game-suggestions-todo.md` (to-do de `@game-planner`), `started-games/` (juegos originales), `source-assets/` y `templates/` (maquetas de diseño).
 
 ## Arquitectura / configuración no obvia
 
