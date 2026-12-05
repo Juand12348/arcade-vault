@@ -22,6 +22,7 @@ Todos puntúan en la tabla `scores` de Supabase. Ninguno tiene sonido ni control
 - Tablero 10×20, 8 piezas (incluida la «tuerca» 3×3), pieza fantasma y siguiente pieza dentro del canvas.
 - Líneas: 100/300/500/800 × nivel. +1 por fila en soft drop, +2 en hard drop.
 - Sube de nivel cada 10 líneas.
+- Skins `clasico` (por defecto), `neon` y `retro` (`lib/tetris/skins.ts`). Se eligen con los botones sobre la pantalla; se guardan en `localStorage` (`av_skin_tetris`).
 
 ## Arkanoid
 
@@ -29,6 +30,7 @@ Todos puntúan en la tabla `scores` de Supabase. Ninguno tiene sonido ni control
 - 3 vidas, 10 puntos por bloque.
 - 5 niveles (`lib/arkanoid/levels.ts`), cada uno más rápido. Termina al perder las vidas o completar el nivel 5.
 - Sprites en `public/arkanoid/`.
+- Skins `clasico` (por defecto), `neon` y `retro` (`lib/arkanoid/skins.ts`). Se eligen con los botones sobre la pantalla; se guardan en `localStorage` (`av_skin_arkanoid`).
 
 ## Snake
 
@@ -36,3 +38,4 @@ Todos puntúan en la tabla `scores` de Supabase. Ninguno tiene sonido ni control
 - Rejilla 20×15, 10 puntos por fruta. Nivel y velocidad suben cada 5 frutas.
 - Una sola vida.
 - Frutas en `public/snake/fruits.png` y `lib/snake/sprites.ts` (origen: `references/source-assets/snake-assets`).
+- Skins `clasico` (por defecto), `neon` y `retro` (`lib/snake/skins.ts`). Se eligen con los botones sobre la pantalla; se guardan en `localStorage` (`av_skin_snake`).

@@ -2,11 +2,13 @@
 
 import { useEffect, useRef } from "react";
 import { createSnake, type SnakeEngine } from "@/lib/snake/engine";
+import type { SkinId } from "@/lib/skins";
 
 type Props = {
   paused: boolean;
   runId: number; // cambia en cada "JUGAR DE NUEVO" para reiniciar
   endSignal: number; // se incrementa al pulsar FIN
+  skin: SkinId;
   onScore(n: number): void;
   onLevel(n: number): void;
   onGameOver(finalScore: number): void;
@@ -16,6 +18,7 @@ export function SnakeScreen({
   paused,
   runId,
   endSignal,
+  skin,
   onScore,
   onLevel,
   onGameOver,
@@ -46,6 +49,11 @@ export function SnakeScreen({
       engineRef.current = null;
     };
   }, []);
+
+  // Va después del efecto de montaje: también aplica la skin inicial.
+  useEffect(() => {
+    engineRef.current?.setSkin(skin);
+  }, [skin]);
 
   useEffect(() => {
     if (paused) engineRef.current?.pause();

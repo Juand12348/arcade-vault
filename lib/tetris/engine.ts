@@ -1,3 +1,6 @@
+import { DEFAULT_SKIN, type SkinId } from "@/lib/skins";
+import { TETRIS_SKINS } from "./skins";
+
 // Motor de Tetris portado de references/started-games/03-tetris/game.js.
 // Sin globals de módulo: todo el estado vive en la clausura de createTetris.
 
@@ -13,6 +16,7 @@ export type TetrisEngine = {
   resume(): void;
   restart(): void; // reinicia tablero, puntuación, nivel y líneas
   end(): void; // fuerza el fin de partida (botón FIN)
+  setSkin(skin: SkinId): void; // solo aspecto; no reinicia la partida
   destroy(): void; // quita listeners y cancela requestAnimationFrame
 };
 
@@ -20,20 +24,6 @@ const COLS = 10;
 const ROWS = 20;
 const BLOCK = 30;
 const PREVIEW_BLOCK = 15;
-const BG = "#1a1a25";
-const GRID = "#22222e";
-
-const COLORS = [
-  "", // 0 = celda vacía
-  "#4dd0e1", // I
-  "#ffd54f", // O
-  "#ba68c8", // T
-  "#81c784", // S
-  "#e57373", // Z
-  "#90caf9", // J
-  "#ffb74d", // L
-  "#9e9e9e", // N (tuerca)
-];
 
 const PIECES: number[][][] = [
   [],
@@ -100,6 +90,7 @@ export function createTetris(
   callbacks: TetrisCallbacks,
 ): TetrisEngine {
   const ctx = canvas.getContext("2d")!;
+  let pal = TETRIS_SKINS[DEFAULT_SKIN];
 
   let board: number[][] = [];
   let current: Piece;
@@ -239,10 +230,25 @@ export function createTetris(
         if (!v) return;
         const x = px + c * size + 1;
         const y = py + r * size + 1;
-        ctx.fillStyle = COLORS[v];
+        ctx.fillStyle = pal.pieces[v];
+        ctx.shadowColor = pal.pieces[v];
+        ctx.shadowBlur = pal.glow;
         ctx.fillRect(x, y, size - 2, size - 2);
-        ctx.fillStyle = "rgba(255,255,255,0.12)";
-        ctx.fillRect(x, y, size - 2, Math.min(4, size / 4));
+        ctx.shadowBlur = 0;
+        if (pal.shine) {
+          ctx.fillStyle = pal.shine;
+          ctx.fillRect(x, y, size - 2, Math.min(4, size / 4));
+        }
+        if (pal.hole) {
+          const inset = Math.floor(size / 4);
+          ctx.fillStyle = pal.hole;
+          ctx.fillRect(
+            x + inset - 1,
+            y + inset - 1,
+            size - inset * 2,
+            size - inset * 2,
+          );
+        }
       }),
     );
     ctx.globalAlpha = 1;
@@ -251,10 +257,10 @@ export function createTetris(
   function draw() {
     const w = COLS * BLOCK;
     const h = ROWS * BLOCK;
-    ctx.fillStyle = BG;
+    ctx.fillStyle = pal.bg;
     ctx.fillRect(0, 0, w, h);
 
-    ctx.strokeStyle = GRID;
+    ctx.strokeStyle = pal.grid;
     ctx.lineWidth = 0.5;
     ctx.beginPath();
     for (let c = 1; c < COLS; c++) {
@@ -268,14 +274,17 @@ export function createTetris(
     ctx.stroke();
 
     drawShape(board, 0, 0, BLOCK);
-    const x = current.x * BLOCK;
-    drawShape(current.shape, x, ghostY() * BLOCK, BLOCK, 0.2);
-    drawShape(current.shape, x, current.y * BLOCK, BLOCK);
+    // Tras un fin natural la pieza nueva se solapa con el tablero: no se pinta.
+    if (!over || !collide(current.shape, current.x, current.y)) {
+      const x = current.x * BLOCK;
+      drawShape(current.shape, x, ghostY() * BLOCK, BLOCK, 0.2);
+      drawShape(current.shape, x, current.y * BLOCK, BLOCK);
+    }
 
     // Siguiente pieza: recuadro 4×4 semitransparente en la esquina superior derecha.
     const box = PREVIEW_BLOCK * 4;
     const bx = w - box - 4;
-    ctx.fillStyle = "rgba(10,10,20,0.6)";
+    ctx.fillStyle = pal.previewBg;
     ctx.fillRect(bx, 4, box, box);
     const off = (n: number) => Math.floor((4 - n) / 2) * PREVIEW_BLOCK;
     drawShape(
@@ -337,6 +346,10 @@ export function createTetris(
     },
     restart: initGame,
     end: finish,
+    setSkin(skin) {
+      pal = TETRIS_SKINS[skin];
+      draw();
+    },
     destroy() {
       cancelAnimationFrame(raf);
       paused = true;

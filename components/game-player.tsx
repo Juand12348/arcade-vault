@@ -35,7 +35,7 @@ const SCREENS: Record<string, ComponentType<ScreenProps>> = {
 };
 
 // Juegos cuya pantalla ya aplica la prop skin; solo en ellos sale el selector.
-const SKINNED = new Set(["asteroids"]);
+const SKINNED = new Set(["asteroids", "tetris", "arkanoid", "snake"]);
 
 const fmt = (n: number) => n.toLocaleString("es-ES");
 
