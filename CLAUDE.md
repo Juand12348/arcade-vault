@@ -38,6 +38,8 @@ Arcade Vault: plataforma para jugar online y competir por la mayor cantidad de p
 
 - `@skin-designer` (`.claude/agents/skin-designer.md`): recibe uno o varios `id` y los trabaja de uno en uno; solo en esos juegos revisa que tengan las skins `clasico` (default), `neon` y `retro`, e implementa las que falten. Registra los juegos con skins en `references/game-with-themes.md`. Úsalo después de `/integrar-juego`.
 
+- `@mobile-porter` (`.claude/agents/mobile-porter.md`): recibe uno o varios `id` y los trabaja de uno en uno; revisa que el reproductor se vea y se juegue bien en móvil (vertical y horizontal) según `specs/11-controles-tactiles.md` (mando en `PADS`, ratón → `pointermove`, layout compacto con `svh`) e implementa lo que falte. Sin navegador: lo visual se comprueba a mano. Úsalo después de `/integrar-juego`.
+
 ## Hooks y MCP
 
 - Hook `PostToolUse` en `Write|Edit` (`.claude/hooks/format-lint.mjs`): Prettier en el archivo tocado y `eslint --fix` en JS/TS. Los errores de ESLint vuelven como contexto.
