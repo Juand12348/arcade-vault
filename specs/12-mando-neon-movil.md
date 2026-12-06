@@ -1,6 +1,6 @@
 # SPEC 12 — Mando neón (Gamepad MK-II) en móvil
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 11 (controles táctiles y reproductor móvil)
 > **Fecha:** 2026-12-06
 > **Objetivo:** Sustituir el diseño del mando táctil actual por el «Gamepad MK-II» neón de `references/gamepad-assets/` (cruceta con hub central y botones redondos A y B), sin cambiar cómo se emiten las teclas.
@@ -66,20 +66,20 @@ Sin cambios: `emit`, la repetición de Tetris (`REPEATS`, 170 ms y luego 50 ms),
 
 ## Criterios de aceptación
 
-- [ ] En un dispositivo táctil, el mando tiene el aspecto de `gamepad-neon.png`: cruceta con hub y gema, B cian y A magenta.
-- [ ] En escritorio con ratón no se ve el mando y el reproductor no cambia.
-- [ ] Asteroids: cruceta rota y propulsa, A dispara; B está atenuado y deshabilitado.
-- [ ] Tetris: A = caída (`Space`), B = rotar (`X`), `↑` también rota; mantener `←`, `→` o `↓` repite el movimiento.
-- [ ] Arkanoid y Snake: A y B atenuados y deshabilitados; Snake usa las 4 direcciones y Arkanoid `←` `→`.
-- [ ] En Asteroids se puede rotar, propulsar y disparar a la vez (multitáctil).
-- [ ] Al pulsar, el botón baja y se ilumina; al soltar, vuelve y se emite el `keyup`.
-- [ ] Un botón pulsado no queda atascado al pausar, terminar la partida, cambiar de app o cancelar el toque.
-- [ ] En 360×740 y 740×360, HUD, pantalla y mando caben sin scroll en los cuatro juegos, y el mando no tapa el canvas.
-- [ ] Tocar los botones no selecciona texto, no hace zoom ni abre el menú contextual.
-- [ ] Con `prefers-reduced-motion: reduce`, la gema no pulsa.
-- [ ] `grep` de `top`, `west`, `east` y `wide` en `touch-controls.tsx` y `globals.css` no encuentra restos del diseño anterior.
-- [ ] `npm run lint` y `npm run build` pasan.
-- [ ] Verificado con Playwright MCP emulando un dispositivo táctil (capturas en `./playwright-sreenshots`).
+- [x] En un dispositivo táctil, el mando tiene el aspecto de `gamepad-neon.png`: cruceta con hub y gema, B cian y A magenta.
+- [x] En escritorio con ratón no se ve el mando y el reproductor no cambia.
+- [x] Asteroids: cruceta rota y propulsa, A dispara; B está atenuado y deshabilitado.
+- [x] Tetris: A = caída (`Space`), B = rotar (`X`), `↑` también rota; mantener `←`, `→` o `↓` repite el movimiento.
+- [x] Arkanoid y Snake: A y B atenuados y deshabilitados; Snake usa las 4 direcciones y Arkanoid `←` `→`.
+- [x] En Asteroids se puede rotar, propulsar y disparar a la vez (multitáctil).
+- [x] Al pulsar, el botón baja y se ilumina; al soltar, vuelve y se emite el `keyup`.
+- [x] Un botón pulsado no queda atascado al pausar, terminar la partida, cambiar de app o cancelar el toque.
+- [x] En 360×740 y 740×360, HUD, pantalla y mando caben sin scroll en los cuatro juegos, y el mando no tapa el canvas.
+- [x] Tocar los botones no selecciona texto, no hace zoom ni abre el menú contextual.
+- [x] Con `prefers-reduced-motion: reduce`, la gema no pulsa.
+- [x] `grep` de `top`, `west`, `east` y `wide` en `touch-controls.tsx` y `globals.css` no encuentra restos del diseño anterior.
+- [x] `npm run lint` y `npm run build` pasan.
+- [x] Verificado con Playwright MCP emulando un dispositivo táctil (capturas en `./playwright-sreenshots`).
 
 ---
 
