@@ -127,7 +127,7 @@ export function GamePlayer({ game }: { game: Game }) {
   return (
     <div className="av-player fade-in">
       <div className="player-hud">
-        <div style={{ display: "flex", gap: 24, flexWrap: "wrap" }}>
+        <div className="hud-stats">
           <div className="hud-stat">
             <div className="l">Jugador</div>
             <div className="v" style={{ color: "var(--ink)" }}>
@@ -207,54 +207,56 @@ export function GamePlayer({ game }: { game: Game }) {
         </div>
       )}
 
-      <div className={game.aspect === "1/2" ? "crt tall" : "crt"}>
-        <div className="crt-screen">
-          <Screen
-            paused={paused}
-            runId={runId}
-            endSignal={endSignal}
-            skin={skin}
-            onScore={setScore}
-            onLives={setLives}
-            onLevel={setLevel}
-            onLines={setLines}
-            onGameOver={(final) => {
-              setScore(final);
-              setOver(true);
-            }}
-          />
-          {paused && (
-            <div
-              className="crt-content"
-              style={{ background: "rgba(0,0,0,0.6)", zIndex: 5 }}
-            >
-              <div>
-                <div className="pixel neon-yellow" style={{ fontSize: 22 }}>
-                  EN PAUSA
-                </div>
-                <div
-                  className="mono"
-                  style={{
-                    fontSize: 11,
-                    color: "var(--ink-dim)",
-                    marginTop: 10,
-                    letterSpacing: "0.16em",
-                  }}
-                >
-                  PULSA REANUDAR PARA CONTINUAR
+      <div className="play-area">
+        <div className={game.aspect === "1/2" ? "crt tall" : "crt"}>
+          <div className="crt-screen">
+            <Screen
+              paused={paused}
+              runId={runId}
+              endSignal={endSignal}
+              skin={skin}
+              onScore={setScore}
+              onLives={setLives}
+              onLevel={setLevel}
+              onLines={setLines}
+              onGameOver={(final) => {
+                setScore(final);
+                setOver(true);
+              }}
+            />
+            {paused && (
+              <div
+                className="crt-content"
+                style={{ background: "rgba(0,0,0,0.6)", zIndex: 5 }}
+              >
+                <div>
+                  <div className="pixel neon-yellow" style={{ fontSize: 22 }}>
+                    EN PAUSA
+                  </div>
+                  <div
+                    className="mono"
+                    style={{
+                      fontSize: 11,
+                      color: "var(--ink-dim)",
+                      marginTop: 10,
+                      letterSpacing: "0.16em",
+                    }}
+                  >
+                    PULSA REANUDAR PARA CONTINUAR
+                  </div>
                 </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
+          <div className="crt-bottom">
+            <span className="led">SEÑAL OK</span>
+            <span>{game.title} · CRT-83 · 60 HZ</span>
+            <span>CARGA · 1MB</span>
+          </div>
         </div>
-        <div className="crt-bottom">
-          <span className="led">SEÑAL OK</span>
-          <span>{game.title} · CRT-83 · 60 HZ</span>
-          <span>CARGA · 1MB</span>
-        </div>
-      </div>
 
-      <TouchControls gameId={game.id} active={!paused && !over} />
+        <TouchControls gameId={game.id} active={!paused && !over} />
+      </div>
 
       <div style={{ marginTop: 28 }}>
         <Leaderboard

@@ -846,6 +846,11 @@ a {
   display: flex;
   gap: 10px;
 }
+.hud-stats {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+}
 
 .crt {
   position: relative;
@@ -1065,6 +1070,107 @@ a {
     color: var(--ink);
     font-family: var(--mono);
     font-size: 16px; /* menos de 16px hace zoom al enfocar en iOS */
+  }
+}
+
+/* reproductor compacto (móvil): sin Nav, pie ni .crt-bottom; HUD, pantalla y mando caben en 100svh */
+@media (pointer: coarse) {
+  body:has(.av-player) .av-nav,
+  body:has(.av-player) footer,
+  .av-player .crt-bottom {
+    display: none;
+  }
+  body .av-player {
+    margin: 0 auto;
+    padding: 8px 8px 32px;
+  }
+  .av-player .player-hud {
+    padding: 8px 10px;
+    gap: 8px 12px;
+    margin-bottom: 8px;
+  }
+  /* una sola fila de datos: el nombre se recorta, el resto se queda fijo */
+  .av-player .hud-stats {
+    flex: 1 1 100%;
+    flex-wrap: nowrap;
+    gap: 12px;
+  }
+  .av-player .hud-stat {
+    flex: none;
+  }
+  .av-player .hud-stat:first-child {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  .av-player .hud-stat:first-child .v {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .av-player .hud-stat .v {
+    font-size: 12px;
+  }
+  .av-player .hud-actions {
+    gap: 6px;
+  }
+  .av-player .hud-actions .btn {
+    padding: 8px 10px;
+    font-size: 8px;
+    letter-spacing: 0.08em;
+  }
+  .av-player .skin-select select {
+    min-height: 32px;
+    width: 100px;
+    padding: 0 4px;
+  }
+  .av-player .hud-actions {
+    flex-wrap: nowrap;
+    max-width: 100%;
+  }
+  .av-player .crt {
+    padding: 8px;
+    border-radius: 16px;
+    box-shadow: 0 0 0 3px #1b1b22;
+    /* alto libre: 100svh menos HUD (~100px), mando (~176px) y márgenes */
+    width: min(100%, calc((100svh - 320px) * 4 / 3 + 16px));
+    margin-inline: auto;
+  }
+  .av-player .crt.tall {
+    width: min(100%, calc((100svh - 320px) / 2 + 16px));
+  }
+  .av-player .touch-pad {
+    margin-top: 10px;
+  }
+}
+@media (pointer: coarse) and (orientation: landscape) {
+  .av-player .player-hud {
+    flex-wrap: nowrap;
+  }
+  .av-player .play-area {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+  }
+  .av-player .crt {
+    grid-column: 2;
+    grid-row: 1;
+    /* alto libre: 100svh menos HUD (~56px) y márgenes */
+    width: min(100%, calc((100svh - 100px) * 4 / 3 + 16px));
+  }
+  .av-player .crt.tall {
+    width: min(100%, calc((100svh - 100px) / 2 + 16px));
+  }
+  .av-player .touch-pad {
+    display: contents;
+  }
+  .av-player .touch-dpad {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .av-player .touch-actions {
+    grid-column: 3;
+    grid-row: 1;
   }
 }
 
