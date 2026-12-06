@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, type PointerEvent } from "react";
+import { useEffect, useRef, type PointerEvent, type ReactNode } from "react";
 
-type Slot = "up" | "left" | "right" | "down" | "top" | "west" | "east" | "wide";
+type Slot = "up" | "left" | "right" | "down" | "a" | "b";
 // code = KeyboardEvent.code que se emite; label = lo que se lee en el botón.
 type Binding = { code: string; label: string };
 
@@ -19,15 +19,15 @@ const PADS: Record<string, Partial<Record<Slot, Binding>>> = {
     left: { code: "ArrowLeft", label: "Rotar a la izquierda" },
     right: { code: "ArrowRight", label: "Rotar a la derecha" },
     up: { code: "ArrowUp", label: "Propulsar" },
-    wide: { code: "Space", label: "Disparar" },
+    a: { code: "Space", label: "Disparar" },
   },
   tetris: {
     left: arrows.left,
     right: arrows.right,
     down: { code: "ArrowDown", label: "Bajar" },
     up: { code: "ArrowUp", label: "Rotar" },
-    wide: { code: "Space", label: "Caída" },
-    top: { code: "KeyX", label: "Rotar" },
+    a: { code: "Space", label: "Caída" },
+    b: { code: "KeyX", label: "Rotar" },
   },
   arkanoid: { left: arrows.left, right: arrows.right },
   snake: arrows,
@@ -38,13 +38,17 @@ const REPEATS = new Set(["ArrowLeft", "ArrowRight", "ArrowDown"]);
 const REPEAT_DELAY = 170;
 const REPEAT_EVERY = 50;
 
+// Flechas de la referencia gamepad.html (viewBox 24×24).
 const DPAD: [Slot, string][] = [
-  ["up", "▲"],
-  ["left", "◀"],
-  ["right", "▶"],
-  ["down", "▼"],
+  ["up", "M12 4 L20 16 L4 16 Z"],
+  ["right", "M8 4 L20 12 L8 20 Z"],
+  ["down", "M4 8 L20 8 L12 20 Z"],
+  ["left", "M16 4 L16 20 L4 12 Z"],
 ];
-const ACTIONS: Slot[] = ["top", "west", "east", "wide"];
+const ACTIONS: [Slot, string][] = [
+  ["b", "B"],
+  ["a", "A"],
+];
 
 // Los motores leen unos `key` y otros `code`, así que se envían los dos.
 const emit = (type: "keydown" | "keyup", code: string) => {
@@ -106,14 +110,15 @@ export function TouchControls({
     };
   }, [active, gameId]);
 
-  const button = (slot: Slot, glyph?: string) => {
+  const button = (slot: Slot, children: ReactNode) => {
     const binding = pad[slot];
     const up = () => binding && release(binding.code);
+    const isAction = slot === "a" || slot === "b";
     return (
       <button
         key={slot}
         type="button"
-        className={`touch-btn ${slot}`}
+        className={`touch-btn ${isAction ? "ab" : "dp"} ${isAction ? slot : `dp-${slot}`}`}
         aria-label={binding?.label ?? "Sin uso"}
         disabled={!binding}
         onPointerDown={(e: PointerEvent<HTMLButtonElement>) => {
@@ -126,17 +131,39 @@ export function TouchControls({
         onLostPointerCapture={up}
         onContextMenu={(e) => e.preventDefault()}
       >
-        {glyph ? `${glyph}︎` : binding?.label}
+        {children}
       </button>
     );
   };
 
   return (
-    <div className="touch-pad">
-      <div className="touch-dpad">
-        {DPAD.map(([slot, glyph]) => button(slot, glyph))}
+    <div className="touch-pad gp" role="group" aria-label="Mando">
+      <div className="touch-dpad gp-dpad">
+        {DPAD.map(([slot, path]) =>
+          button(
+            slot,
+            <svg className="dp-arrow" viewBox="0 0 24 24" aria-hidden="true">
+              <path d={path} fill="currentColor" />
+            </svg>,
+          ),
+        )}
+        <div className="dp-hub" aria-hidden="true">
+          <span className="dp-hub-gem" />
+        </div>
       </div>
-      <div className="touch-actions">{ACTIONS.map((slot) => button(slot))}</div>
+      <div className="touch-actions gp-actions">
+        {ACTIONS.map(([slot, letter]) =>
+          button(
+            slot,
+            <>
+              <span className="ab-ring" aria-hidden="true" />
+              <span className="ab-letter" aria-hidden="true">
+                {letter}
+              </span>
+            </>,
+          ),
+        )}
+      </div>
     </div>
   );
 }

@@ -956,87 +956,243 @@ a {
   gap: 8px 14px;
 }
 
-/* mando táctil: solo con puntero grueso (móvil o tableta) */
+/* mando neón (Gamepad MK-II): solo con puntero grueso (móvil o tableta) */
 .touch-pad {
   display: none;
 }
 @media (pointer: coarse) {
   .touch-pad {
+    position: relative;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 12px;
+    gap: 14px;
     margin-top: 18px;
+    padding: 16px 20px;
+    background: linear-gradient(180deg, #1c1c28 0%, #0c0c14 100%);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow:
+      0 20px 60px -30px rgba(0, 245, 255, 0.4),
+      inset 0 1px 0 rgba(255, 255, 255, 0.06),
+      inset 0 -2px 0 rgba(0, 0, 0, 0.6);
     touch-action: none;
     user-select: none;
     -webkit-user-select: none;
     -webkit-touch-callout: none;
   }
+  .touch-pad::before {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border: 1px solid rgba(0, 245, 255, 0.14);
+    border-radius: 12px;
+    pointer-events: none;
+  }
+  .touch-pad::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(
+      rgba(255, 255, 255, 0.03) 1px,
+      transparent 1px
+    );
+    background-size: 8px 8px;
+    border-radius: inherit;
+    opacity: 0.6;
+    pointer-events: none;
+  }
 }
 .touch-dpad,
 .touch-actions {
-  display: grid;
-  gap: 4px;
-}
-.touch-dpad {
-  grid-template: repeat(3, 52px) / repeat(3, 52px);
-  grid-template-areas: ". up ." "left . right" ". down .";
-}
-.touch-actions {
-  grid-template: repeat(3, 52px) / repeat(3, 52px);
-  grid-template-areas: ". top ." "west . east" "wide wide wide";
+  position: relative;
+  z-index: 1;
 }
 .touch-btn {
-  --c: var(--cyan);
-  border: 2px solid var(--c);
-  border-radius: 10px;
-  background: var(--bg-2);
-  color: var(--c);
-  font-family: var(--pixel);
-  font-size: 16px;
   padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
   touch-action: none;
-}
-.touch-actions .touch-btn {
-  --c: var(--magenta);
-  border-radius: 50%;
-  font-size: 7px;
-}
-.touch-actions .touch-btn.wide {
-  border-radius: 26px;
-  font-size: 10px;
-}
-.touch-btn:active:not(:disabled) {
-  background: var(--c);
-  color: var(--bg);
-  box-shadow: 0 0 14px var(--c);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
 }
 .touch-btn:disabled {
   opacity: 0.25;
 }
-.touch-btn.up {
-  grid-area: up;
+
+/* cruceta */
+.touch-dpad {
+  width: calc(var(--dp) * 3 + 6px);
+  height: calc(var(--dp) * 3 + 6px);
 }
-.touch-btn.left {
-  grid-area: left;
+.av-player {
+  --dp: 46px;
+  --ab: 64px;
 }
-.touch-btn.right {
-  grid-area: right;
+.dp {
+  position: absolute;
+  width: var(--dp);
+  height: var(--dp);
+  background: linear-gradient(180deg, #1a1a25, #0a0a12);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+  color: var(--ink-dim);
+  box-shadow:
+    0 4px 0 #050507,
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.6);
+  transition:
+    transform 80ms,
+    box-shadow 140ms,
+    color 140ms,
+    border-color 140ms,
+    background 140ms;
 }
-.touch-btn.down {
-  grid-area: down;
+.dp-arrow {
+  width: 22px;
+  height: 22px;
 }
-.touch-btn.top {
-  grid-area: top;
+.dp:active:not(:disabled) {
+  transform: translateY(3px);
+  color: var(--cyan);
+  background: linear-gradient(180deg, #08161e, #030a0e);
+  border-color: var(--cyan);
+  box-shadow:
+    0 1px 0 #050507,
+    inset 0 0 16px rgba(0, 245, 255, 0.45),
+    0 0 16px rgba(0, 245, 255, 0.5);
 }
-.touch-btn.west {
-  grid-area: west;
+.dp-up {
+  top: 0;
+  left: calc(var(--dp) + 3px);
 }
-.touch-btn.east {
-  grid-area: east;
+.dp-down {
+  bottom: 0;
+  left: calc(var(--dp) + 3px);
 }
-.touch-btn.wide {
-  grid-area: wide;
+.dp-left {
+  left: 0;
+  top: calc(var(--dp) + 3px);
+}
+.dp-right {
+  right: 0;
+  top: calc(var(--dp) + 3px);
+}
+.dp-hub {
+  position: absolute;
+  top: calc(var(--dp) + 3px);
+  left: calc(var(--dp) + 3px);
+  width: var(--dp);
+  height: var(--dp);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 50%, #181822 0%, #08080d 80%);
+  border: 1px solid rgba(0, 245, 255, 0.15);
+  border-radius: 6px;
+  box-shadow:
+    inset 0 0 12px rgba(0, 0, 0, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+.dp-hub-gem {
+  width: 12px;
+  height: 12px;
+  background: var(--cyan);
+  box-shadow:
+    0 0 10px var(--cyan),
+    inset 0 0 4px rgba(0, 0, 0, 0.5);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  animation: pulse-led 2s ease-in-out infinite;
+}
+@keyframes pulse-led {
+  50% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dp-hub-gem {
+    animation: none;
+  }
+}
+
+/* botones A y B */
+.touch-actions {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 16px;
+  justify-items: center;
+  align-items: center;
+}
+.ab {
+  position: relative;
+  width: var(--ab);
+  height: var(--ab);
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  background:
+    radial-gradient(
+      circle at 32% 26%,
+      rgba(255, 255, 255, 0.25),
+      transparent 50%
+    ),
+    radial-gradient(circle at 50% 55%, var(--ab-mid), var(--ab-deep) 75%);
+  box-shadow:
+    0 6px 0 #050507,
+    0 0 22px var(--ab-glow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -4px 8px rgba(0, 0, 0, 0.4);
+  transition:
+    transform 80ms,
+    box-shadow 140ms;
+}
+.ab.a {
+  color: var(--magenta);
+  --ab-mid: rgba(255, 0, 110, 0.7);
+  --ab-deep: rgba(110, 0, 40, 0.95);
+  --ab-glow: rgba(255, 0, 110, 0.4);
+}
+.ab.b {
+  color: var(--cyan);
+  --ab-mid: rgba(0, 200, 230, 0.7);
+  --ab-deep: rgba(0, 50, 70, 0.95);
+  --ab-glow: rgba(0, 245, 255, 0.4);
+}
+.ab-letter {
+  position: relative;
+  z-index: 2;
+  font-family: var(--pixel);
+  font-size: 20px;
+  color: #fff;
+  text-shadow:
+    0 0 8px currentColor,
+    0 0 18px currentColor,
+    0 1px 0 rgba(0, 0, 0, 0.6);
+}
+.ab-ring {
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 1px dashed currentColor;
+  opacity: 0;
+  transition:
+    opacity 140ms,
+    transform 200ms;
+}
+.ab:active:not(:disabled) {
+  transform: translateY(4px) scale(0.97);
+  box-shadow:
+    0 1px 0 #050507,
+    0 0 36px var(--ab-glow),
+    inset 0 0 18px rgba(0, 0, 0, 0.5);
+}
+.ab:active:not(:disabled) .ab-ring {
+  opacity: 1;
+  transform: scale(1.08);
 }
 
 /* skin: tres botones con ratón, desplegable dentro del HUD en táctil */
@@ -1075,6 +1231,13 @@ a {
 
 /* reproductor compacto (móvil): sin Nav, pie ni .crt-bottom; HUD, pantalla y mando caben en 100svh */
 @media (pointer: coarse) {
+  .av-player {
+    /* cruceta ≥ 44 px y botón A/B ≥ 56 px; en 740×360 y 360×740 quedan en 44 y 64 */
+    --dp: clamp(44px, 6.2svh, 52px);
+    --ab: clamp(56px, 8.6svh, 68px);
+    /* alto de la carcasa vertical: cruceta + relleno (34) + margen (10) */
+    --pad-h: calc(var(--dp) * 3 + 6px + 44px);
+  }
   body:has(.av-player) .av-nav,
   body:has(.av-player) footer,
   .av-player .crt-bottom {
@@ -1131,12 +1294,12 @@ a {
     padding: 8px;
     border-radius: 16px;
     box-shadow: 0 0 0 3px #1b1b22;
-    /* alto libre: 100svh menos HUD (~100px), mando (~176px) y márgenes */
-    width: min(100%, calc((100svh - 320px) * 4 / 3 + 16px));
+    /* alto libre: 100svh menos HUD y márgenes (~144px) y el mando */
+    width: min(100%, calc((100svh - 144px - var(--pad-h)) * 4 / 3 + 16px));
     margin-inline: auto;
   }
   .av-player .crt.tall {
-    width: min(100%, calc((100svh - 320px) / 2 + 16px));
+    width: min(100%, calc((100svh - 144px - var(--pad-h)) / 2 + 16px));
   }
   .av-player .touch-pad {
     margin-top: 10px;
@@ -1163,6 +1326,10 @@ a {
   }
   .av-player .touch-pad {
     display: contents;
+  }
+  .av-player .touch-pad::before,
+  .av-player .touch-pad::after {
+    content: none;
   }
   .av-player .touch-dpad {
     grid-column: 1;

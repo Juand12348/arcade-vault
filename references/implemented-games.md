@@ -42,19 +42,19 @@ Todos puntúan en la tabla `scores` de Supabase. Ninguno tiene sonido ni gamepad
 
 ## Controles táctiles
 
-Spec: `specs/11-controles-tactiles.md`. Solo con `@media (pointer: coarse)` y solo en `/juegos/[id]/jugar`; en escritorio con ratón no cambia nada.
+Specs: `specs/11-controles-tactiles.md` y `specs/12-mando-neon-movil.md` (aspecto). Solo con `@media (pointer: coarse)` y solo en `/juegos/[id]/jugar`; en escritorio con ratón no cambia nada.
 
-- **Mando:** `components/touch-controls.tsx`, montado en `game-player.tsx` fuera del canvas. Cruceta a la izquierda; a la derecha, botones arriba, izquierda, derecha y uno ancho abajo. Cada botón emite `keydown` al pulsar y `keyup` al soltar sobre `window` (con `key` y `code`), así que los motores no cambian. Suelta todas las teclas al pausar, terminar, desmontar, `blur` y `visibilitychange`.
+- **Mando:** `components/touch-controls.tsx`, montado en `game-player.tsx` fuera del canvas. Aspecto «Gamepad MK-II» neón (referencia en `references/gamepad-assets/`), siempre igual en todas las skins: cruceta con hub y gema pulsante a la izquierda (la gema no pulsa con `prefers-reduced-motion`) y dos botones redondos a la derecha, **B** (cian) y **A** (magenta). Cada botón emite `keydown` al pulsar y `keyup` al soltar sobre `window` (con `key` y `code`), así que los motores no cambian. Suelta todas las teclas al pausar, terminar, desmontar, `blur` y `visibilitychange`.
 - **Mapa por juego** (constante `PADS`; un botón sin tecla se ve atenuado y deshabilitado):
 
-| `id` | Cruceta | Ancho (abajo) | Arriba | Izq. y der. |
-|---|---|---|---|---|
-| `asteroids` | `←` `→` rotar, `↑` propulsar | `Space` disparar | sin uso | sin uso |
-| `tetris` | `←` `→` mover, `↓` bajar, `↑` rotar | `Space` caída | `X` rotar | sin uso |
-| `arkanoid` | `←` `→` | sin uso | sin uso | sin uso |
-| `snake` | `←` `→` `↑` `↓` | sin uso | sin uso | sin uso |
+| `id` | Cruceta | A (magenta) | B (cian) |
+|---|---|---|---|
+| `asteroids` | `←` `→` rotar, `↑` propulsar | `Space` disparar | sin uso |
+| `tetris` | `←` `→` mover, `↓` bajar, `↑` rotar | `Space` caída | `X` rotar |
+| `arkanoid` | `←` `→` | sin uso | sin uso |
+| `snake` | `←` `→` `↑` `↓` | sin uso | sin uso |
 
 - **Tetris:** el motor mueve una vez por `keydown`, así que el mando repite `keydown` mientras se mantiene `←`, `→` o `↓` (primera repetición a 170 ms, luego cada 50 ms). Rotar y caída no se repiten.
 - **Arkanoid:** además del mando, arrastrar el dedo sobre el canvas mueve la paleta (`pointermove`, canvas con `touch-action: none`).
 - **Skin:** en táctil, los tres botones pasan a un `<select>` «SKIN» dentro del HUD.
-- **Reproductor compacto:** se ocultan `Nav`, pie y `.crt-bottom`; el HUD ocupa dos filas en vertical; la pantalla se dimensiona con `svh`. En horizontal, cruceta a la izquierda y acciones a la derecha de la pantalla (`.play-area`). El leaderboard queda debajo, con scroll.
+- **Reproductor compacto:** se ocultan `Nav`, pie y `.crt-bottom`; el HUD ocupa dos filas en vertical; la pantalla se dimensiona con `svh`. El mando vertical es una carcasa única bajo la pantalla; en horizontal, cruceta a la izquierda y A/B a la derecha de la pantalla (`.play-area`), sin carcasa. Tamaños con `--dp` y `--ab` (`clamp()` con `svh`). El leaderboard queda debajo, con scroll.
