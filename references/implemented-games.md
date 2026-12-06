@@ -1,6 +1,6 @@
 # Juegos implementados
 
-Todos puntúan en la tabla `scores` de Supabase. Ninguno tiene sonido ni controles táctiles/gamepad.
+Todos puntúan en la tabla `scores` de Supabase. Ninguno tiene sonido ni gamepad. Los cuatro se juegan en móvil con el mando en pantalla (ver «Controles táctiles»).
 
 | `id` | Categoría / color | Canvas | HUD extra | Controles |
 |---|---|---|---|---|
@@ -39,3 +39,22 @@ Todos puntúan en la tabla `scores` de Supabase. Ninguno tiene sonido ni control
 - Una sola vida.
 - Frutas en `public/snake/fruits.png` y `lib/snake/sprites.ts` (origen: `references/source-assets/snake-assets`).
 - Skins `clasico` (por defecto), `neon` y `retro` (`lib/snake/skins.ts`). Se eligen con los botones sobre la pantalla; se guardan en `localStorage` (`av_skin_snake`).
+
+## Controles táctiles
+
+Spec: `specs/11-controles-tactiles.md`. Solo con `@media (pointer: coarse)` y solo en `/juegos/[id]/jugar`; en escritorio con ratón no cambia nada.
+
+- **Mando:** `components/touch-controls.tsx`, montado en `game-player.tsx` fuera del canvas. Cruceta a la izquierda; a la derecha, botones arriba, izquierda, derecha y uno ancho abajo. Cada botón emite `keydown` al pulsar y `keyup` al soltar sobre `window` (con `key` y `code`), así que los motores no cambian. Suelta todas las teclas al pausar, terminar, desmontar, `blur` y `visibilitychange`.
+- **Mapa por juego** (constante `PADS`; un botón sin tecla se ve atenuado y deshabilitado):
+
+| `id` | Cruceta | Ancho (abajo) | Arriba | Izq. y der. |
+|---|---|---|---|---|
+| `asteroids` | `←` `→` rotar, `↑` propulsar | `Space` disparar | sin uso | sin uso |
+| `tetris` | `←` `→` mover, `↓` bajar, `↑` rotar | `Space` caída | `X` rotar | sin uso |
+| `arkanoid` | `←` `→` | sin uso | sin uso | sin uso |
+| `snake` | `←` `→` `↑` `↓` | sin uso | sin uso | sin uso |
+
+- **Tetris:** el motor mueve una vez por `keydown`, así que el mando repite `keydown` mientras se mantiene `←`, `→` o `↓` (primera repetición a 170 ms, luego cada 50 ms). Rotar y caída no se repiten.
+- **Arkanoid:** además del mando, arrastrar el dedo sobre el canvas mueve la paleta (`pointermove`, canvas con `touch-action: none`).
+- **Skin:** en táctil, los tres botones pasan a un `<select>` «SKIN» dentro del HUD.
+- **Reproductor compacto:** se ocultan `Nav`, pie y `.crt-bottom`; el HUD ocupa dos filas en vertical; la pantalla se dimensiona con `svh`. En horizontal, cruceta a la izquierda y acciones a la derecha de la pantalla (`.play-area`). El leaderboard queda debajo, con scroll.
