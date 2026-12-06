@@ -53,7 +53,7 @@ Copia `components/asteroids-screen.tsx`: callbacks en `cbRef`, un único `useEff
 
 ### Mando táctil
 
-Define el mapa del juego en `PADS` de `components/touch-controls.tsx` (clave = `id`): a qué tecla (`code`) y etiqueta corresponde cada hueco (`up`, `left`, `right`, `down`, `top`, `west`, `east`, `wide`). Los huecos sin tecla quedan atenuados. El mando emite `keydown`/`keyup` sobre `window`, así que el motor debe leer esas teclas. Si el motor mueve una vez por `keydown` (sin estado de tecla pulsada), añade el juego a la repetición del mando. Si el juego usa el ratón, pásalo a `pointermove` y pon `touch-action: none` en el canvas. Anota el mapa en `references/implemented-games.md`.
+Define el mapa del juego en `PADS` de `components/touch-controls.tsx` (clave = `id`): a qué tecla (`code`) y etiqueta corresponde cada hueco: la cruceta (`up`, `left`, `right`, `down`) y los botones `a` (magenta, acción principal) y `b` (cian, secundaria). Los huecos sin tecla quedan atenuados y deshabilitados. El aspecto es el mando neón (SPEC 12) y no cambia por juego. El mando emite `keydown`/`keyup` sobre `window`, así que el motor debe leer esas teclas. Si el motor mueve una vez por `keydown` (sin estado de tecla pulsada), añade el juego a la repetición del mando. Si el juego usa el ratón, pásalo a `pointermove` y pon `touch-action: none` en el canvas. Anota el mapa en `references/implemented-games.md`.
 
 ## 6. Catálogo
 
