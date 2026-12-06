@@ -1,6 +1,6 @@
 # SPEC 11 — Controles táctiles y reproductor móvil
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 05 (motor + reproductor), SPEC 08 (Tetris y registro de pantallas), SPEC 09 (Arkanoid), SPEC 10 (Snake)
 > **Fecha:** 2026-12-05
 > **Objetivo:** Poder jugar los cuatro juegos en un móvil con pantalla táctil, en vertical y horizontal, con un mando en pantalla (cruceta a la izquierda, botones de acción a la derecha).
@@ -60,20 +60,20 @@ Los botones de la cruceta sin uso en un juego también se atenúan.
 
 ## Criterios de aceptación
 
-- [ ] En un dispositivo táctil, los cuatro juegos se pueden jugar de principio a fin solo con el dedo.
-- [ ] Cada botón hace lo que indica la tabla; los no usados se ven atenuados.
-- [ ] Mantener pulsado rota y propulsa en Asteroids y mueve la paleta en Arkanoid; al soltar, se detiene.
-- [ ] En Tetris, mantener `←`, `→` o `↓` repite el movimiento.
-- [ ] En Asteroids se puede rotar, propulsar y disparar a la vez (multitáctil).
-- [ ] En Arkanoid, arrastrar sobre el canvas mueve la paleta sin hacer scroll; el ratón sigue funcionando en escritorio.
-- [ ] En 360×740 (vertical) y 740×360 (horizontal), HUD, pantalla y mando caben sin scroll en los cuatro juegos.
-- [ ] El mando no tapa el canvas.
-- [ ] La skin se cambia desde el desplegable y se conserva al recargar.
-- [ ] Tocar los botones no selecciona texto, no hace zoom ni abre el menú contextual.
-- [ ] Al guardar la puntuación se puede escribir el nombre y enviar desde el móvil.
-- [ ] En escritorio con ratón, el reproductor se ve y se controla igual que antes.
-- [ ] `npm run lint` y `npm run build` pasan.
-- [ ] Verificado con Playwright MCP emulando un dispositivo táctil (capturas en `./playwright-sreenshots`) y probado en un móvil real.
+- [x] En un dispositivo táctil, los cuatro juegos se pueden jugar de principio a fin solo con el dedo.
+- [x] Cada botón hace lo que indica la tabla; los no usados se ven atenuados.
+- [x] Mantener pulsado rota y propulsa en Asteroids y mueve la paleta en Arkanoid; al soltar, se detiene.
+- [x] En Tetris, mantener `←`, `→` o `↓` repite el movimiento.
+- [x] En Asteroids se puede rotar, propulsar y disparar a la vez (multitáctil).
+- [x] En Arkanoid, arrastrar sobre el canvas mueve la paleta sin hacer scroll; el ratón sigue funcionando en escritorio.
+- [x] En 360×740 (vertical) y 740×360 (horizontal), HUD, pantalla y mando caben sin scroll en los cuatro juegos.
+- [x] El mando no tapa el canvas.
+- [x] La skin se cambia desde el desplegable y se conserva al recargar.
+- [x] Tocar los botones no selecciona texto, no hace zoom ni abre el menú contextual.
+- [x] Al guardar la puntuación se puede escribir el nombre y enviar desde el móvil.
+- [x] En escritorio con ratón, el reproductor se ve y se controla igual que antes.
+- [x] `npm run lint` y `npm run build` pasan.
+- [x] Verificado con Playwright MCP emulando un dispositivo táctil (capturas en `./playwright-sreenshots`) y probado en un móvil real.
 
 ---
 
