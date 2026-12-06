@@ -7,6 +7,7 @@ import { ArkanoidScreen } from "@/components/arkanoid-screen";
 import { AsteroidsScreen } from "@/components/asteroids-screen";
 import { SnakeScreen } from "@/components/snake-screen";
 import { TetrisScreen } from "@/components/tetris-screen";
+import { TouchControls } from "@/components/touch-controls";
 import type { Game } from "@/lib/games";
 import { useSession } from "@/lib/session";
 import { DEFAULT_SKIN, SKINS, type SkinId } from "@/lib/skins";
@@ -126,7 +127,7 @@ export function GamePlayer({ game }: { game: Game }) {
   return (
     <div className="av-player fade-in">
       <div className="player-hud">
-        <div style={{ display: "flex", gap: 24, flexWrap: "wrap" }}>
+        <div className="hud-stats">
           <div className="hud-stat">
             <div className="l">Jugador</div>
             <div className="v" style={{ color: "var(--ink)" }}>
@@ -157,6 +158,24 @@ export function GamePlayer({ game }: { game: Game }) {
           )}
         </div>
         <div className="hud-actions">
+          {SKINNED.has(game.id) && (
+            <label className="skin-select">
+              SKIN
+              <select
+                value={skin}
+                onChange={(e) => {
+                  e.currentTarget.blur(); // que Espacio y flechas sigan siendo del juego
+                  chooseSkin(e.currentTarget.value as SkinId);
+                }}
+              >
+                {SKINS.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <button className="btn yellow" onClick={() => setPaused((p) => !p)}>
             {paused ? "REANUDAR" : "PAUSA"}
           </button>
@@ -170,17 +189,7 @@ export function GamePlayer({ game }: { game: Game }) {
       </div>
 
       {SKINNED.has(game.id) && (
-        <div
-          role="group"
-          aria-label="Skin"
-          style={{
-            display: "flex",
-            gap: 10,
-            flexWrap: "wrap",
-            justifyContent: "center",
-            marginBottom: 18,
-          }}
-        >
+        <div role="group" aria-label="Skin" className="skin-buttons">
           {SKINS.map((s) => (
             <button
               key={s.id}
@@ -198,51 +207,55 @@ export function GamePlayer({ game }: { game: Game }) {
         </div>
       )}
 
-      <div className={game.aspect === "1/2" ? "crt tall" : "crt"}>
-        <div className="crt-screen">
-          <Screen
-            paused={paused}
-            runId={runId}
-            endSignal={endSignal}
-            skin={skin}
-            onScore={setScore}
-            onLives={setLives}
-            onLevel={setLevel}
-            onLines={setLines}
-            onGameOver={(final) => {
-              setScore(final);
-              setOver(true);
-            }}
-          />
-          {paused && (
-            <div
-              className="crt-content"
-              style={{ background: "rgba(0,0,0,0.6)", zIndex: 5 }}
-            >
-              <div>
-                <div className="pixel neon-yellow" style={{ fontSize: 22 }}>
-                  EN PAUSA
-                </div>
-                <div
-                  className="mono"
-                  style={{
-                    fontSize: 11,
-                    color: "var(--ink-dim)",
-                    marginTop: 10,
-                    letterSpacing: "0.16em",
-                  }}
-                >
-                  PULSA REANUDAR PARA CONTINUAR
+      <div className="play-area">
+        <div className={game.aspect === "1/2" ? "crt tall" : "crt"}>
+          <div className="crt-screen">
+            <Screen
+              paused={paused}
+              runId={runId}
+              endSignal={endSignal}
+              skin={skin}
+              onScore={setScore}
+              onLives={setLives}
+              onLevel={setLevel}
+              onLines={setLines}
+              onGameOver={(final) => {
+                setScore(final);
+                setOver(true);
+              }}
+            />
+            {paused && (
+              <div
+                className="crt-content"
+                style={{ background: "rgba(0,0,0,0.6)", zIndex: 5 }}
+              >
+                <div>
+                  <div className="pixel neon-yellow" style={{ fontSize: 22 }}>
+                    EN PAUSA
+                  </div>
+                  <div
+                    className="mono"
+                    style={{
+                      fontSize: 11,
+                      color: "var(--ink-dim)",
+                      marginTop: 10,
+                      letterSpacing: "0.16em",
+                    }}
+                  >
+                    PULSA REANUDAR PARA CONTINUAR
+                  </div>
                 </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
+          <div className="crt-bottom">
+            <span className="led">SEÑAL OK</span>
+            <span>{game.title} · CRT-83 · 60 HZ</span>
+            <span>CARGA · 1MB</span>
+          </div>
         </div>
-        <div className="crt-bottom">
-          <span className="led">SEÑAL OK</span>
-          <span>{game.title} · CRT-83 · 60 HZ</span>
-          <span>CARGA · 1MB</span>
-        </div>
+
+        <TouchControls gameId={game.id} active={!paused && !over} />
       </div>
 
       <div style={{ marginTop: 28 }}>

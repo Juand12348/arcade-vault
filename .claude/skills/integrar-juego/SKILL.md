@@ -51,6 +51,10 @@ Copia `components/asteroids-screen.tsx`: callbacks en `cbRef`, un único `useEff
 
 `components/game-player.tsx` hoy renderiza `AsteroidsScreen` fijo. Si aún no existe, extrae un mapa `id → componente de pantalla` (SPEC 05 lo dejó para el segundo juego real) y úsalo en `GamePlayer`. El HUD muestra vidas/nivel solo si el juego los emite; el resto (pausa, FIN, modal, `submitScore`, `Leaderboard`) no cambia. Si el canvas no es 4:3 (p. ej. Tetris 300×600), ajusta el aspecto de `.crt-screen` por juego; si hace falta CSS nuevo, diseña con `/frontend-design`.
 
+### Mando táctil
+
+Define el mapa del juego en `PADS` de `components/touch-controls.tsx` (clave = `id`): a qué tecla (`code`) y etiqueta corresponde cada hueco (`up`, `left`, `right`, `down`, `top`, `west`, `east`, `wide`). Los huecos sin tecla quedan atenuados. El mando emite `keydown`/`keyup` sobre `window`, así que el motor debe leer esas teclas. Si el motor mueve una vez por `keydown` (sin estado de tecla pulsada), añade el juego a la repetición del mando. Si el juego usa el ratón, pásalo a `pointermove` y pon `touch-action: none` en el canvas. Anota el mapa en `references/implemented-games.md`.
+
 ## 6. Catálogo
 
 Añade la entrada en `lib/games.ts` (`id`, `title`, `short`, `long`, `cat`, `cover: "/covers/<id>.png"`, `color`). Rutas, `generateStaticParams`, tarjeta, Home, detalle y estadísticas salen de `GAMES`; no hay que tocarlos.
@@ -69,7 +73,7 @@ Con la app corriendo, usa Playwright MCP para capturar el canvas de `/juegos/<id
 ## 9. Verificación (no declares terminado sin esto)
 
 - `npm run lint` y `npm run build` sin errores; aparece la ruta nueva.
-- Playwright MCP (capturas en `./playwright-sreenshots`): controles, PAUSA/REANUDAR, FIN, JUGAR DE NUEVO sin acelerar el juego, salir y volver sin bucles duplicados.
+- Playwright MCP (capturas en `./playwright-sreenshots`): controles (también el mando táctil, emulando `pointer: coarse` en 360×740 y 740×360), PAUSA/REANUDAR, FIN, JUGAR DE NUEVO sin acelerar el juego, salir y volver sin bucles duplicados.
 - Terminar partida y GUARDAR PUNTUACIÓN crea fila con `game_id='<id>'` y aparece en el leaderboard sin recargar; mismo top en tarjeta, detalle, pantalla de juego y `/salon`.
 - Asteroids y los demás juegos siguen igual.
 - 375 px sin scroll horizontal; consola sin errores ni avisos de hidratación.
@@ -78,4 +82,4 @@ Con la app corriendo, usa Playwright MCP para capturar el canvas de `/juegos/<id
 
 ## Fuera de alcance por defecto
 
-Sonido, controles táctiles/gamepad, Auth, antitrampas o moderación, cambios de jugabilidad, tests automatizados (no hay framework).
+Sonido, gamepad, Auth, antitrampas o moderación, cambios de jugabilidad, tests automatizados (no hay framework).
