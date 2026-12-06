@@ -1026,9 +1026,12 @@ a {
 
 /* cruceta */
 .touch-dpad {
-  --dp: 46px;
   width: calc(var(--dp) * 3 + 6px);
   height: calc(var(--dp) * 3 + 6px);
+}
+.av-player {
+  --dp: 46px;
+  --ab: 64px;
 }
 .dp {
   position: absolute;
@@ -1119,7 +1122,6 @@ a {
 
 /* botones A y B */
 .touch-actions {
-  --ab: 64px;
   display: grid;
   grid-template-columns: auto auto;
   gap: 16px;
@@ -1229,6 +1231,13 @@ a {
 
 /* reproductor compacto (móvil): sin Nav, pie ni .crt-bottom; HUD, pantalla y mando caben en 100svh */
 @media (pointer: coarse) {
+  .av-player {
+    /* cruceta ≥ 44 px y botón A/B ≥ 56 px; en 740×360 y 360×740 quedan en 44 y 64 */
+    --dp: clamp(44px, 6.2svh, 52px);
+    --ab: clamp(56px, 8.6svh, 68px);
+    /* alto de la carcasa vertical: cruceta + relleno (34) + margen (10) */
+    --pad-h: calc(var(--dp) * 3 + 6px + 44px);
+  }
   body:has(.av-player) .av-nav,
   body:has(.av-player) footer,
   .av-player .crt-bottom {
@@ -1285,12 +1294,12 @@ a {
     padding: 8px;
     border-radius: 16px;
     box-shadow: 0 0 0 3px #1b1b22;
-    /* alto libre: 100svh menos HUD (~100px), mando (~176px) y márgenes */
-    width: min(100%, calc((100svh - 320px) * 4 / 3 + 16px));
+    /* alto libre: 100svh menos HUD y márgenes (~144px) y el mando */
+    width: min(100%, calc((100svh - 144px - var(--pad-h)) * 4 / 3 + 16px));
     margin-inline: auto;
   }
   .av-player .crt.tall {
-    width: min(100%, calc((100svh - 320px) / 2 + 16px));
+    width: min(100%, calc((100svh - 144px - var(--pad-h)) / 2 + 16px));
   }
   .av-player .touch-pad {
     margin-top: 10px;
@@ -1317,6 +1326,10 @@ a {
   }
   .av-player .touch-pad {
     display: contents;
+  }
+  .av-player .touch-pad::before,
+  .av-player .touch-pad::after {
+    content: none;
   }
   .av-player .touch-dpad {
     grid-column: 1;
