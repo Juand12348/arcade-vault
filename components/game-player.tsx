@@ -5,6 +5,7 @@ import { useEffect, useState, type ComponentType } from "react";
 import { Leaderboard } from "@/components/leaderboard";
 import { ArkanoidScreen } from "@/components/arkanoid-screen";
 import { AsteroidsScreen } from "@/components/asteroids-screen";
+import { FroggerScreen } from "@/components/frogger-screen";
 import { SnakeScreen } from "@/components/snake-screen";
 import { TetrisScreen } from "@/components/tetris-screen";
 import { TouchControls } from "@/components/touch-controls";
@@ -33,6 +34,7 @@ const SCREENS: Record<string, ComponentType<ScreenProps>> = {
   tetris: TetrisScreen,
   arkanoid: ArkanoidScreen,
   snake: SnakeScreen,
+  frogger: FroggerScreen,
 };
 
 // Juegos cuya pantalla ya aplica la prop skin; solo en ellos sale el selector.

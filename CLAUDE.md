@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Proyecto
 
-Arcade Vault: plataforma para jugar online y competir por la mayor cantidad de puntos. Tiene cuatro juegos reales (Asteroids, Tetris, Arkanoid y Snake) con leaderboard en Supabase.
+Arcade Vault: plataforma para jugar online y competir por la mayor cantidad de puntos. Tiene cinco juegos reales (Asteroids, Tetris, Arkanoid, Snake y Frogger) con leaderboard en Supabase.
 
 ## Comandos
 
