@@ -1,6 +1,6 @@
 # Juegos implementados
 
-Todos puntúan en la tabla `scores` de Supabase. Ninguno tiene sonido ni gamepad. Los cuatro se juegan en móvil con el mando en pantalla (ver «Controles táctiles»).
+Todos puntúan en la tabla `scores` de Supabase. Ninguno tiene sonido ni gamepad. Todos se juegan en móvil con el mando en pantalla (ver «Controles táctiles»).
 
 | `id` | Categoría / color | Canvas | HUD extra | Controles |
 |---|---|---|---|---|
@@ -8,6 +8,7 @@ Todos puntúan en la tabla `scores` de Supabase. Ninguno tiene sonido ni gamepad
 | `tetris` | PUZZLE / cyan | 300×600 (`aspect: "1/2"`) | Nivel, líneas | `←` `→` mover, `↑`/`X` rotar, `↓` bajar, Espacio caída |
 | `arkanoid` | ARCADE / magenta | 800×600 | Vidas, nivel | `←` `→` o ratón |
 | `snake` | ARCADE / green | 800×600 | Nivel | Flechas o `WASD` |
+| `frogger` | ARCADE / green | 640×560 | Vidas, nivel | Flechas (un salto por pulsación) |
 
 ## Asteroids
 
@@ -40,6 +41,16 @@ Todos puntúan en la tabla `scores` de Supabase. Ninguno tiene sonido ni gamepad
 - Frutas en `public/snake/fruits.png` y `lib/snake/sprites.ts` (origen: `references/source-assets/snake-assets`).
 - Skins `clasico` (por defecto), `neon` y `retro` (`lib/snake/skins.ts`). Se eligen con los botones sobre la pantalla; se guardan en `localStorage` (`av_skin_snake`).
 
+## Frogger
+
+- Spec: `specs/game-jam/frogger/01-frogger-core.md`. Creado desde cero, sin imágenes.
+- Rejilla 16×14: 5 carriles de carretera, 6 de río (troncos y tortugas que se sumergen: 3 s fuera, 1,5 s dentro) y 5 bocas.
+- 10 puntos por cada fila nueva de la ronda, 50 por boca más 10 por segundo restante, 200 por ronda.
+- 3 vidas. Cada rana tiene 15 s, 1 s menos por nivel (mínimo 8). La velocidad sube un 15 % por nivel.
+- El canvas es 8:7 y se centra en el CRT 4:3 con `object-fit: contain`.
+- Móvil: cruceta, un salto por toque (mantener no repite); A y B sin uso.
+- Skins `clasico` (por defecto), `neon` y `retro` (`lib/frogger/skins.ts`). Se eligen con los botones sobre la pantalla; se guardan en `localStorage` (`av_skin_frogger`).
+
 ## Controles táctiles
 
 Specs: `specs/11-controles-tactiles.md` y `specs/12-mando-neon-movil.md` (aspecto). Solo con `@media (pointer: coarse)` y solo en `/juegos/[id]/jugar`; en escritorio con ratón no cambia nada.
@@ -53,7 +64,9 @@ Specs: `specs/11-controles-tactiles.md` y `specs/12-mando-neon-movil.md` (aspect
 | `tetris` | `←` `→` mover, `↓` bajar, `↑` rotar | `Space` caída | `X` rotar |
 | `arkanoid` | `←` `→` | sin uso | sin uso |
 | `snake` | `←` `→` `↑` `↓` | sin uso | sin uso |
+| `frogger` | `←` `→` `↑` `↓` saltar | sin uso | sin uso |
 
+- **Frogger:** un salto por pulsación, como con teclado; el mando no repite.
 - **Tetris:** el motor mueve una vez por `keydown`, así que el mando repite `keydown` mientras se mantiene `←`, `→` o `↓` (primera repetición a 170 ms, luego cada 50 ms). Rotar y caída no se repiten.
 - **Arkanoid:** además del mando, arrastrar el dedo sobre el canvas mueve la paleta (`pointermove`, canvas con `touch-action: none`).
 - **Skin:** en táctil, los tres botones pasan a un `<select>` «SKIN» dentro del HUD.

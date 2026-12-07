@@ -31,6 +31,7 @@ const PADS: Record<string, Partial<Record<Slot, Binding>>> = {
   },
   arkanoid: { left: arrows.left, right: arrows.right },
   snake: arrows,
+  frogger: arrows,
 };
 
 // El motor de Tetris mueve una vez por keydown: el mando imita la repetición del teclado.
