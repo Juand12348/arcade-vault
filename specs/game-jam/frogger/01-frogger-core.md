@@ -7,6 +7,29 @@
 
 ---
 
+## Adaptación al repositorio (aprobada el 2026-12-07)
+
+Esta sección **prevalece** sobre cualquier punto del spec que la contradiga.
+
+**Arquitectura**
+
+- Motor en `lib/frogger/engine.ts` y pantalla en `components/frogger-screen.tsx`, en lugar de `components/games/FroggerGame.tsx`. Mismo contrato que los demás juegos.
+- Sin página propia: se registra en `SCREENS` y `GAMES` y usa el reproductor común `/juegos/[id]/jugar`.
+- `public.games` solo tiene `id` y `title`: `INSERT INTO games (id, title) VALUES ('frogger', 'FROGGER');`. El resto de datos va en `lib/games.ts`.
+- El guardado de puntuación es el del reproductor (nombre de sesión, columna `name`); no se usan `av_player_name`, `player_name` ni `user_id`.
+- Color `green` y portada `public/covers/frogger.png`.
+- Las rutas `/games`, `/games/frogger` y `/hall-of-fame` de los criterios son `/juegos`, `/juegos/frogger` y `/salon`.
+
+**Huecos resueltos**
+
+- Canvas de 640 × 560 con la numeración de filas del plan (fila 0 = bocas, fila 13 = inicio).
+- Las velocidades en px/frame se dividen entre `CELL` para aplicarlas en columnas.
+- Temporizador: 15 s, 1 s menos por nivel, mínimo 8 s.
+- Bocas en las columnas 1–2, 4–5, 7–8, 10–11 y 13–14.
+- HUD del canvas: texto pequeño sobre la fila 0 y barra de tiempo fina en el borde superior.
+
+---
+
 ## Scope
 
 **In:**
@@ -103,7 +126,7 @@ No se introducen nuevas tablas ni tipos TypeScript — se reutilizan `GameRow` y
    Tipos locales (no exportados):
 
    ```ts
-   type Direction = 'up' | 'down' | 'left' | 'right';
+   type Direction = "up" | "down" | "left" | "right";
    interface Lane {
      row: number;
      speed: number;
@@ -113,7 +136,7 @@ No se introducen nuevas tablas ni tipos TypeScript — se reutilizan `GameRow` y
    interface Entity {
      col: number;
      width: number;
-     type: 'car' | 'truck' | 'log' | 'turtle';
+     type: "car" | "truck" | "log" | "turtle";
      submerged?: boolean;
    }
    interface Frog {
