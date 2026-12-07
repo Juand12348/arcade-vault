@@ -28,6 +28,7 @@ Arcade Vault: plataforma para jugar online y competir por la mayor cantidad de p
 - Usa siempre `/frontend-design` para diseñar la interfaz de usuario.
 - `/integrar-juego` (`.claude/skills/integrar-juego/`): porta o crea un juego, lo integra en el reproductor y lo conecta al leaderboard. Úsala para cualquier juego nuevo.
 - `/spec` y `/spec-impl`: ver el flujo de arriba.
+- `/spec-impl-game` (`.claude/skills/spec-impl-game/`): igual que `/spec-impl` para specs de juegos (también `specs/game-jam/`); al terminar lanza `@skin-designer` y después `@mobile-porter`, en ese orden.
 
 ## Agentes
 
