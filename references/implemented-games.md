@@ -1,6 +1,6 @@
 # Juegos implementados
 
-Todos puntúan en la tabla `scores` de Supabase. Ninguno tiene sonido ni gamepad. Asteroids, Tetris, Arkanoid y Snake se juegan en móvil con el mando en pantalla (ver «Controles táctiles»); Frogger aún no tiene mando.
+Todos puntúan en la tabla `scores` de Supabase. Ninguno tiene sonido ni gamepad. Todos se juegan en móvil con el mando en pantalla (ver «Controles táctiles»).
 
 | `id` | Categoría / color | Canvas | HUD extra | Controles |
 |---|---|---|---|---|
@@ -48,6 +48,8 @@ Todos puntúan en la tabla `scores` de Supabase. Ninguno tiene sonido ni gamepad
 - 10 puntos por cada fila nueva de la ronda, 50 por boca más 10 por segundo restante, 200 por ronda.
 - 3 vidas. Cada rana tiene 15 s, 1 s menos por nivel (mínimo 8). La velocidad sube un 15 % por nivel.
 - El canvas es 8:7 y se centra en el CRT 4:3 con `object-fit: contain`.
+- Móvil: cruceta, un salto por toque (mantener no repite); A y B sin uso.
+- Skins `clasico` (por defecto), `neon` y `retro` (`lib/frogger/skins.ts`). Se eligen con los botones sobre la pantalla; se guardan en `localStorage` (`av_skin_frogger`).
 
 ## Controles táctiles
 
@@ -62,7 +64,9 @@ Specs: `specs/11-controles-tactiles.md` y `specs/12-mando-neon-movil.md` (aspect
 | `tetris` | `←` `→` mover, `↓` bajar, `↑` rotar | `Space` caída | `X` rotar |
 | `arkanoid` | `←` `→` | sin uso | sin uso |
 | `snake` | `←` `→` `↑` `↓` | sin uso | sin uso |
+| `frogger` | `←` `→` `↑` `↓` saltar | sin uso | sin uso |
 
+- **Frogger:** un salto por pulsación, como con teclado; el mando no repite.
 - **Tetris:** el motor mueve una vez por `keydown`, así que el mando repite `keydown` mientras se mantiene `←`, `→` o `↓` (primera repetición a 170 ms, luego cada 50 ms). Rotar y caída no se repiten.
 - **Arkanoid:** además del mando, arrastrar el dedo sobre el canvas mueve la paleta (`pointermove`, canvas con `touch-action: none`).
 - **Skin:** en táctil, los tres botones pasan a un `<select>` «SKIN» dentro del HUD.

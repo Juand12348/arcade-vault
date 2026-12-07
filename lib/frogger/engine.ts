@@ -1,4 +1,7 @@
 // Frogger desde cero. Sin globals de módulo mutables.
+import { DEFAULT_SKIN, type SkinId } from "@/lib/skins";
+import { FROGGER_SKINS } from "./skins";
+
 export type FroggerCallbacks = {
   onScore: (score: number) => void;
   onLives: (lives: number) => void;
@@ -11,6 +14,7 @@ export type FroggerEngine = {
   resume(): void;
   restart(): void; // reinicia puntuación, vidas y nivel
   end(): void; // fuerza el fin de partida (botón FIN)
+  setSkin(skin: SkinId): void; // solo aspecto; no reinicia la partida
   destroy(): void; // quita listeners y cancela requestAnimationFrame
 };
 
@@ -39,32 +43,6 @@ const KEYS: Record<string, Direction> = {
   ArrowDown: "down",
   ArrowLeft: "left",
   ArrowRight: "right",
-};
-
-const COLORS = {
-  road: "#0a0a0f",
-  laneLine: "#4a4f70",
-  river: "#08235c",
-  ripple: "#12408c",
-  safe: "#0d3b24",
-  bank: "#3fae5a",
-  mouth: "#06251a",
-  gold: "#ffcf3a",
-  cars: ["#ff3b4e", "#f5ff00", "#00c2ff"],
-  truck: "#8a8fb5",
-  cab: "#ff006e",
-  wheel: "#e6e9ff",
-  log: "#8a5a2b",
-  grain: "#5c3a19",
-  turtle: "#1f9e6a",
-  shell: "#0b5c3d",
-  frog: "#00ff88",
-  eye: "#ffffff",
-  pupil: "#0a0a0f",
-  text: "#ffffff",
-  timeOk: "#00ff88",
-  timeMid: "#f5ff00",
-  timeLow: "#ff006e",
 };
 
 type Direction = "up" | "down" | "left" | "right";
@@ -134,6 +112,8 @@ export function createFrogger(
   callbacks: FroggerCallbacks,
 ): FroggerEngine {
   const ctx = canvas.getContext("2d")!;
+
+  let pal = FROGGER_SKINS[DEFAULT_SKIN];
 
   let lanes: Lane[] = [];
   let frog: Frog;
@@ -286,15 +266,21 @@ export function createFrogger(
   }
 
   function rect(x: number, y: number, w: number, h: number, color: string) {
-    ctx.fillStyle = color;
+    ctx.fillStyle = ctx.shadowColor = color;
     ctx.fillRect(x, y, w, h);
   }
 
   function circle(x: number, y: number, r: number, color: string) {
-    ctx.fillStyle = color;
+    if (pal.pixel) return rect(x - r, y - r, 2 * r, 2 * r, color);
+    ctx.fillStyle = ctx.shadowColor = color;
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fill();
+  }
+
+  // El brillo solo se enciende en los cuerpos; en los detalles ensuciaría.
+  function glow(on: boolean) {
+    ctx.shadowBlur = on ? pal.glow : 0;
   }
 
   /** (x, y) es el centro; stretch 0..1 extiende las patas. */
@@ -302,9 +288,10 @@ export function createFrogger(
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(scale, scale);
-    ctx.strokeStyle = COLORS.frog;
+    glow(true);
+    ctx.strokeStyle = ctx.shadowColor = pal.frog;
     ctx.lineWidth = 5;
-    ctx.lineCap = "round";
+    ctx.lineCap = pal.pixel ? "butt" : "round";
     ctx.beginPath();
     for (const sx of [-1, 1]) {
       for (const sy of [-1, 1]) {
@@ -313,13 +300,17 @@ export function createFrogger(
       }
     }
     ctx.stroke();
-    ctx.fillStyle = COLORS.frog;
-    ctx.beginPath();
-    ctx.ellipse(0, 0, 14, 12, 0, 0, Math.PI * 2);
-    ctx.fill();
+    if (pal.pixel) rect(-12, -12, 24, 24, pal.frog);
+    else {
+      ctx.fillStyle = pal.frog;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 14, 12, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    glow(false);
     for (const sx of [-1, 1]) {
-      circle(sx * 7, -9, 5, COLORS.eye);
-      circle(sx * 7, -10, 2.5, COLORS.pupil);
+      circle(sx * 7, -9, 5, pal.eye);
+      circle(sx * 7, -10, 2.5, pal.pupil);
     }
     ctx.restore();
   }
@@ -328,36 +319,41 @@ export function createFrogger(
     const x = e.col * CELL;
     const w = e.width * CELL;
     if (e.type === "log") {
-      rect(x, y + 5, w, 30, COLORS.log);
+      glow(true);
+      rect(x, y + 5, w, 30, pal.log);
+      glow(false);
       for (let i = 8; i < w - 16; i += 26) {
-        rect(x + i, y + 12, 16, 3, COLORS.grain);
-        rect(x + i + 9, y + 25, 16, 3, COLORS.grain);
+        rect(x + i, y + 12, 16, 3, pal.grain);
+        rect(x + i + 9, y + 25, 16, 3, pal.grain);
       }
-      circle(x + w - 7, y + 20, 6, COLORS.grain);
+      circle(x + w - 7, y + 20, 6, pal.grain);
       return;
     }
     if (e.type === "turtle") {
       ctx.globalAlpha = e.submerged ? 0.3 : 1;
-      ctx.strokeStyle = COLORS.turtle;
+      ctx.strokeStyle = pal.turtle;
       ctx.lineWidth = 2;
       for (let i = 0; i < e.width; i++) {
         const cx = x + i * CELL + CELL / 2;
         if (e.submerged) {
           ctx.beginPath();
-          ctx.arc(cx, y + 20, 15, 0, Math.PI * 2);
+          if (pal.pixel) ctx.rect(cx - 14, y + 6, 28, 28);
+          else ctx.arc(cx, y + 20, 15, 0, Math.PI * 2);
           ctx.stroke();
           continue;
         }
-        circle(cx + dir * 15, y + 20, 5, COLORS.turtle);
-        circle(cx, y + 20, 15, COLORS.turtle);
-        circle(cx, y + 20, 6, COLORS.shell);
+        glow(true);
+        circle(cx + dir * 15, y + 20, 5, pal.turtle);
+        circle(cx, y + 20, 15, pal.turtle);
+        glow(false);
+        circle(cx, y + 20, 6, pal.shell);
         for (let k = 0; k < 6; k++) {
           const a = (k * Math.PI) / 3;
           circle(
             cx + 10 * Math.cos(a),
             y + 20 + 10 * Math.sin(a),
             2.5,
-            COLORS.shell,
+            pal.shell,
           );
         }
       }
@@ -365,47 +361,49 @@ export function createFrogger(
       return;
     }
     const color =
-      e.type === "truck"
-        ? COLORS.truck
-        : COLORS.cars[index % COLORS.cars.length];
+      e.type === "truck" ? pal.truck : pal.cars[index % pal.cars.length];
+    glow(true);
     rect(x + 2, y + 8, w - 4, 24, color);
+    glow(false);
     const front = dir === 1 ? x + w - 16 : x + 2;
     if (e.type === "truck") {
-      rect(front, y + 8, 14, 24, COLORS.cab);
-      rect(dir === 1 ? front - 3 : front + 14, y + 8, 3, 24, COLORS.road);
-    } else rect(front + (dir === 1 ? 0 : 6), y + 12, 8, 16, COLORS.pupil);
+      rect(front, y + 8, 14, 24, pal.cab);
+      rect(dir === 1 ? front - 3 : front + 14, y + 8, 3, 24, pal.road);
+    } else rect(front + (dir === 1 ? 0 : 6), y + 12, 8, 16, pal.pupil);
     for (const wx of [x + 10, x + w - 10]) {
-      circle(wx, y + 8, 4, COLORS.wheel);
-      circle(wx, y + 32, 4, COLORS.wheel);
+      circle(wx, y + 8, 4, pal.wheel);
+      circle(wx, y + 32, 4, pal.wheel);
     }
   }
 
   function draw() {
-    rect(0, 0, CANVAS_W, CANVAS_H, COLORS.road);
+    rect(0, 0, CANVAS_W, CANVAS_H, pal.road);
     rect(
       0,
       ROW_RIVER_TOP * CELL,
       CANVAS_W,
       (ROW_RIVER_BOT - ROW_RIVER_TOP + 1) * CELL,
-      COLORS.river,
+      pal.river,
     );
     for (let row = ROW_RIVER_TOP; row <= ROW_RIVER_BOT; row++)
       for (let x = (row % 2) * 32; x < CANVAS_W; x += 64)
-        rect(x, row * CELL + 36, 18, 2, COLORS.ripple);
+        rect(x, row * CELL + 36, 18, 2, pal.ripple);
     for (let row = ROW_ROAD_TOP + 1; row <= ROW_ROAD_BOT; row++)
       for (let x = 8; x < CANVAS_W; x += 40)
-        rect(x, row * CELL - 1, 20, 2, COLORS.laneLine);
-    rect(0, ROW_SAFE_MID * CELL, CANVAS_W, CELL, COLORS.safe);
-    rect(0, ROW_START * CELL, CANVAS_W, CELL, COLORS.safe);
+        rect(x, row * CELL - 1, 20, 2, pal.laneLine);
+    rect(0, ROW_SAFE_MID * CELL, CANVAS_W, CELL, pal.safe);
+    rect(0, ROW_START * CELL, CANVAS_W, CELL, pal.safe);
 
     // Fila de metas: barra de tiempo (0-4), HUD (4-22) y bocas (22-40).
-    rect(0, 0, CANVAS_W, CELL, COLORS.bank);
-    rect(0, 0, CANVAS_W, 22, COLORS.mouth);
+    rect(0, 0, CANVAS_W, CELL, pal.bank);
+    rect(0, 0, CANVAS_W, 22, pal.mouth);
     GOALS.forEach((left, i) => {
-      rect(left * CELL, 22, 2 * CELL, 18, COLORS.mouth);
-      ctx.strokeStyle = COLORS.gold;
+      rect(left * CELL, 22, 2 * CELL, 18, pal.mouth);
+      glow(true);
+      ctx.strokeStyle = ctx.shadowColor = pal.gold;
       ctx.lineWidth = 2;
       ctx.strokeRect(left * CELL + 1, 23, 2 * CELL - 2, 16);
+      glow(false);
       if (goals[i]) drawFrog((left + 1) * CELL, 32, 0.55, 0);
     });
 
@@ -420,13 +418,9 @@ export function createFrogger(
       0,
       CANVAS_W * ratio,
       4,
-      ratio > 0.5
-        ? COLORS.timeOk
-        : ratio > 0.25
-          ? COLORS.timeMid
-          : COLORS.timeLow,
+      ratio > 0.5 ? pal.timeOk : ratio > 0.25 ? pal.timeMid : pal.timeLow,
     );
-    ctx.fillStyle = COLORS.text;
+    ctx.fillStyle = pal.text;
     ctx.font = "bold 16px monospace";
     ctx.textBaseline = "middle";
     ctx.textAlign = "left";
@@ -434,7 +428,7 @@ export function createFrogger(
     ctx.textAlign = "center";
     ctx.fillText(`NIVEL ${level}`, CANVAS_W / 2, 13);
     for (let i = 0; i < lives; i++)
-      circle(CANVAS_W - 14 - i * 18, 13, 6, COLORS.frog);
+      circle(CANVAS_W - 14 - i * 18, 13, 6, pal.frog);
 
     if (over) return;
     const t = frog.animating ? Math.min(1, frog.animT / HOP_MS) : 0;
@@ -501,6 +495,10 @@ export function createFrogger(
     },
     restart: initGame,
     end: finish,
+    setSkin(skin) {
+      pal = FROGGER_SKINS[skin];
+      draw(); // también en pausa o terminada
+    },
     destroy() {
       cancelAnimationFrame(raf);
       paused = true;
