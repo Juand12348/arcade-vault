@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useEffect, useState, type ComponentType } from "react";
+import { Suspense, use, useEffect, useState, type ComponentType } from "react";
 import { Leaderboard } from "@/components/leaderboard";
 import { TouchControls } from "@/components/touch-controls";
 import type { Game } from "@/lib/games";
@@ -62,9 +62,49 @@ const SKINNED = new Set([
   "frogger",
 ]);
 
+// Valores iniciales de cada motor: el HUD sale en el primer pintado (es el LCP)
+// sin esperar a que descargue el juego. Deben coincidir con lib/<id>/engine.ts.
+const HUD: Record<string, { lives?: number; level?: number; lines?: number }> =
+  {
+    asteroids: { lives: 3, level: 1 },
+    tetris: { level: 1, lines: 0 },
+    arkanoid: { lives: 3, level: 1 },
+    snake: { level: 1 },
+    frogger: { lives: 3, level: 1 },
+  };
+
 const fmt = (n: number) => n.toLocaleString("es-ES");
 
-export function GamePlayer({ game }: { game: Game }) {
+type Board = { rows: LeaderboardRow[]; error: boolean };
+
+// board: undefined = lo que envió el servidor, null = reintentando.
+function PlayerBoard({
+  initial,
+  board,
+  onRetry,
+}: {
+  initial: Promise<Board>;
+  board: Board | null | undefined;
+  onRetry: () => void;
+}) {
+  const shown = board === undefined ? use(initial) : board;
+  return (
+    <Leaderboard
+      rows={shown?.rows ?? []}
+      loading={shown === null}
+      error={shown?.error ?? false}
+      onRetry={onRetry}
+    />
+  );
+}
+
+export function GamePlayer({
+  game,
+  initialBoard,
+}: {
+  game: Game;
+  initialBoard: Promise<Board>;
+}) {
   const { user } = useSession();
   const [score, setScore] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -75,9 +115,15 @@ export function GamePlayer({ game }: { game: Game }) {
   // null = usar el nombre de la sesión (que se carga tras hidratar) o "INVITADO".
   const [edited, setEdited] = useState<string | null>(null);
   // null = el juego no emite ese dato y el HUD no lo muestra.
-  const [lives, setLives] = useState<number | null>(null);
-  const [level, setLevel] = useState<number | null>(null);
-  const [lines, setLines] = useState<number | null>(null);
+  const [lives, setLives] = useState<number | null>(
+    HUD[game.id]?.lives ?? null,
+  );
+  const [level, setLevel] = useState<number | null>(
+    HUD[game.id]?.level ?? null,
+  );
+  const [lines, setLines] = useState<number | null>(
+    HUD[game.id]?.lines ?? null,
+  );
   const [runId, setRunId] = useState(0);
   const [endSignal, setEndSignal] = useState(0);
 
@@ -107,14 +153,12 @@ export function GamePlayer({ game }: { game: Game }) {
   const name = edited ?? user?.name ?? "INVITADO";
   const Screen = SCREENS[game.id];
 
-  // null = cargando; se conservan las filas anteriores mientras se recarga tras guardar.
-  const [board, setBoard] = useState<{
-    rows: LeaderboardRow[];
-    error: boolean;
-  } | null>(null);
+  // Se conservan las filas anteriores mientras se recarga tras guardar.
+  const [board, setBoard] = useState<Board | null | undefined>(undefined);
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
+    if (reloadKey === 0) return; // la primera carga la trae el servidor
     let stale = false; // evita que una respuesta antigua pise a una más reciente
     fetchLeaderboard(game.id).then(({ rows, error }) => {
       if (!stale) setBoard({ rows, error: error !== null });
@@ -283,15 +327,16 @@ export function GamePlayer({ game }: { game: Game }) {
       </div>
 
       <div style={{ marginTop: 28 }}>
-        <Leaderboard
-          rows={board?.rows ?? []}
-          loading={board === null}
-          error={board?.error ?? false}
-          onRetry={() => {
-            setBoard(null);
-            setReloadKey((k) => k + 1);
-          }}
-        />
+        <Suspense fallback={<Leaderboard rows={[]} loading />}>
+          <PlayerBoard
+            initial={initialBoard}
+            board={board}
+            onRetry={() => {
+              setBoard(null);
+              setReloadKey((k) => k + 1);
+            }}
+          />
+        </Suspense>
       </div>
 
       {over && (

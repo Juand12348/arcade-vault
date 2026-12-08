@@ -25,6 +25,8 @@ El informe de partida (70 %) se tomó sobre `npm run dev` y con extensiones de C
    - Fuentes en `app/layout.tsx`: ajustar precarga y quitar solo pesos que ningún estilo use.
    - Imágenes de portada: prioridad y `sizes` de la que sea el LCP.
    - JavaScript de cliente: diferir lo que no haga falta en la primera carga (por ejemplo, Supabase en el reproductor).
+   - HUD del reproductor: mostrar vidas, nivel y líneas con su valor inicial desde el primer pintado, sin esperar al motor (añadida durante la implementación, porque los corazones de vidas eran el LCP).
+   - Top 10 del reproductor: lo envía el servidor por streaming (`getLeaderboard`) y el navegador solo lo vuelve a pedir al guardar o reintentar (añadida durante la implementación, porque la puntuación del ranking pasó a ser el LCP).
 5. **Documentación:** añadir en `.claude/skills/integrar-juego/` que las pantallas nuevas se registran en `SCREENS` con `next/dynamic`.
 
 **Fuera de alcance (para specs futuras):**
