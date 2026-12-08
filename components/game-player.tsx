@@ -8,9 +8,7 @@ import { TouchControls } from "@/components/touch-controls";
 import type { Game } from "@/lib/games";
 import { useSession } from "@/lib/session";
 import { DEFAULT_SKIN, SKINS, type SkinId } from "@/lib/skins";
-import { fetchLeaderboard } from "@/lib/supabase/fetch-leaderboard";
 import type { LeaderboardRow } from "@/lib/supabase/scores";
-import { submitScore } from "@/lib/supabase/submit-score";
 
 type ScreenProps = {
   paused: boolean;
@@ -160,9 +158,15 @@ export function GamePlayer({
   useEffect(() => {
     if (reloadKey === 0) return; // la primera carga la trae el servidor
     let stale = false; // evita que una respuesta antigua pise a una más reciente
-    fetchLeaderboard(game.id).then(({ rows, error }) => {
-      if (!stale) setBoard({ rows, error: error !== null });
-    });
+    // import() para no descargar Supabase en la primera carga.
+    import("@/lib/supabase/fetch-leaderboard")
+      .then((m) => m.fetchLeaderboard(game.id))
+      .then(({ rows, error }) => {
+        if (!stale) setBoard({ rows, error: error !== null });
+      })
+      .catch(() => {
+        if (!stale) setBoard({ rows: [], error: true });
+      });
     return () => {
       stale = true;
     };
@@ -181,7 +185,9 @@ export function GamePlayer({
     if (saving) return;
     setSaving(true);
     setSaveError(false);
-    const { error } = await submitScore({ gameId: game.id, name, score });
+    const { error } = await import("@/lib/supabase/submit-score")
+      .then((m) => m.submitScore({ gameId: game.id, name, score }))
+      .catch(() => ({ error: "sin conexión" }));
     setSaving(false);
     if (error) setSaveError(true);
     else {

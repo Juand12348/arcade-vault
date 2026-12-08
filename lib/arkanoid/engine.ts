@@ -302,14 +302,16 @@ export function createArkanoid(
   }
 
   initGame();
-  sheet.onload = () => {
-    loaded = true;
-    draw();
-    if (!paused) raf = requestAnimationFrame(loop);
-  };
-  sheet.onerror = () =>
-    console.error("No se pudo cargar el spritesheet de Arkanoid");
   sheet.src = "/arkanoid/spritesheet.png";
+  // decode() decodifica fuera del primer drawImage; destroy() deja paused.
+  sheet.decode().then(
+    () => {
+      loaded = true;
+      draw();
+      if (!paused) raf = requestAnimationFrame(loop);
+    },
+    () => console.error("No se pudo cargar el spritesheet de Arkanoid"),
+  );
 
   return {
     pause() {
@@ -332,7 +334,6 @@ export function createArkanoid(
     destroy() {
       cancelAnimationFrame(raf);
       paused = true;
-      sheet.onload = null;
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
       canvas.removeEventListener("pointermove", onPointerMove);
