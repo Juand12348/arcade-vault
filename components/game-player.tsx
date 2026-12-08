@@ -1,13 +1,9 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useState, type ComponentType } from "react";
 import { Leaderboard } from "@/components/leaderboard";
-import { ArkanoidScreen } from "@/components/arkanoid-screen";
-import { AsteroidsScreen } from "@/components/asteroids-screen";
-import { FroggerScreen } from "@/components/frogger-screen";
-import { SnakeScreen } from "@/components/snake-screen";
-import { TetrisScreen } from "@/components/tetris-screen";
 import { TouchControls } from "@/components/touch-controls";
 import type { Game } from "@/lib/games";
 import { useSession } from "@/lib/session";
@@ -28,13 +24,33 @@ type ScreenProps = {
   onGameOver: (finalScore: number) => void;
 };
 
-// Cada juego del catálogo (lib/games.ts) necesita aquí su pantalla.
+// Ocupa toda la .crt-screen, que ya fija el tamaño: sin salto de layout.
+const loading = () => <div className="crt-content">CARGANDO…</div>;
+
+// Cada juego del catálogo (lib/games.ts) necesita aquí su pantalla, con
+// next/dynamic para descargar solo el motor del juego abierto.
 const SCREENS: Record<string, ComponentType<ScreenProps>> = {
-  asteroids: AsteroidsScreen,
-  tetris: TetrisScreen,
-  arkanoid: ArkanoidScreen,
-  snake: SnakeScreen,
-  frogger: FroggerScreen,
+  asteroids: dynamic(
+    () =>
+      import("@/components/asteroids-screen").then((m) => m.AsteroidsScreen),
+    { loading },
+  ),
+  tetris: dynamic(
+    () => import("@/components/tetris-screen").then((m) => m.TetrisScreen),
+    { loading },
+  ),
+  arkanoid: dynamic(
+    () => import("@/components/arkanoid-screen").then((m) => m.ArkanoidScreen),
+    { loading },
+  ),
+  snake: dynamic(
+    () => import("@/components/snake-screen").then((m) => m.SnakeScreen),
+    { loading },
+  ),
+  frogger: dynamic(
+    () => import("@/components/frogger-screen").then((m) => m.FroggerScreen),
+    { loading },
+  ),
 };
 
 // Juegos cuya pantalla ya aplica la prop skin; solo en ellos sale el selector.
