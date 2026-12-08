@@ -71,14 +71,14 @@ No hay datos nuevos. Los resultados se anotan en la sección «Mediciones» de e
 
 ## Mediciones
 
-| Ruta                      | Momento | Perf. | FCP | LCP | TBT | CLS |
-| ------------------------- | ------- | ----- | --- | --- | --- | --- |
-| `/`                       | Antes   |       |     |     |     |     |
-| `/`                       | Después |       |     |     |     |     |
-| `/juegos`                 | Antes   |       |     |     |     |     |
-| `/juegos`                 | Después |       |     |     |     |     |
-| `/juegos/asteroids/jugar` | Antes   |       |     |     |     |     |
-| `/juegos/asteroids/jugar` | Después |       |     |     |     |     |
+| Ruta                      | Momento | Perf. | FCP   | LCP   | TBT    | CLS |
+| ------------------------- | ------- | ----- | ----- | ----- | ------ | --- |
+| `/`                       | Antes   | 94    | 0,8 s | 3,0 s | 47 ms  | 0   |
+| `/`                       | Después |       |       |       |        |     |
+| `/juegos`                 | Antes   | 99    | 0,8 s | 2,0 s | 52 ms  | 0   |
+| `/juegos`                 | Después |       |       |       |        |     |
+| `/juegos/asteroids/jugar` | Antes   | 73    | 0,8 s | 4,0 s | 570 ms | 0   |
+| `/juegos/asteroids/jugar` | Después |       |       |       |        |     |
 
 ---
 
