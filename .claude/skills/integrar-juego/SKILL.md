@@ -49,7 +49,18 @@ Copia `components/asteroids-screen.tsx`: callbacks en `cbRef`, un único `useEff
 
 ## 5. Reproductor: registro de pantallas por id
 
-`components/game-player.tsx` hoy renderiza `AsteroidsScreen` fijo. Si aún no existe, extrae un mapa `id → componente de pantalla` (SPEC 05 lo dejó para el segundo juego real) y úsalo en `GamePlayer`. El HUD muestra vidas/nivel solo si el juego los emite; el resto (pausa, FIN, modal, `submitScore`, `Leaderboard`) no cambia. Si el canvas no es 4:3 (p. ej. Tetris 300×600), ajusta el aspecto de `.crt-screen` por juego; si hace falta CSS nuevo, diseña con `/frontend-design`.
+Registra la pantalla en el mapa `SCREENS` de `components/game-player.tsx` **con `next/dynamic`**, nunca con un `import` estático (SPEC 13: cada ruta descarga solo su motor):
+
+```tsx
+<id>: dynamic(
+  () => import("@/components/<id>-screen").then((m) => m.<Juego>Screen),
+  { loading },
+),
+```
+
+Añade también los valores iniciales de vidas, nivel y líneas en el mapa `HUD` del mismo archivo, iguales a los del motor: se pintan antes de que el motor descargue. En la pantalla, `lastEndSignal` empieza en `useRef(0)` para no perder un FIN pulsado mientras cargaba.
+
+El HUD muestra vidas/nivel solo si el juego los emite; el resto (pausa, FIN, modal, `submitScore`, `Leaderboard`) no cambia. Si el canvas no es 4:3 (p. ej. Tetris 300×600), ajusta el aspecto de `.crt-screen` por juego; si hace falta CSS nuevo, diseña con `/frontend-design`.
 
 ### Mando táctil
 

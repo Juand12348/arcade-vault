@@ -59,15 +59,15 @@ No hay datos nuevos. Los resultados se anotan en la sección «Mediciones» de e
 
 ## Criterios de aceptación
 
-- [ ] La mediana de 3 pasadas de Lighthouse móvil da Performance ≥ 90 en `/`, `/juegos` y `/juegos/asteroids/jugar`.
-- [ ] «Mediciones» tiene los valores de antes y después de las tres rutas.
-- [ ] Al abrir `/juegos/snake/jugar` no se descarga el código de los otros cuatro motores.
-- [ ] Los cinco juegos arrancan, pausan, terminan, reinician, cambian de skin y guardan puntuación como antes.
-- [ ] El reproductor no da un salto de layout al cargar la pantalla del juego.
-- [ ] El mando táctil sigue funcionando (SPEC 11 y 12).
-- [ ] Las capturas de antes y después de las tres rutas no muestran diferencias visuales.
-- [ ] La skill `integrar-juego` indica registrar las pantallas con `next/dynamic`.
-- [ ] `npm run lint` y `npm run build` pasan, sin dependencias nuevas en `package.json`.
+- [x] La mediana de 3 pasadas de Lighthouse móvil da Performance ≥ 90 en `/`, `/juegos` y `/juegos/asteroids/jugar`.
+- [x] «Mediciones» tiene los valores de antes y después de las tres rutas.
+- [x] Al abrir `/juegos/snake/jugar` no se descarga el código de los otros cuatro motores.
+- [x] Los cinco juegos arrancan, pausan, terminan, reinician, cambian de skin y guardan puntuación como antes.
+- [x] El reproductor no da un salto de layout al cargar la pantalla del juego.
+- [x] El mando táctil sigue funcionando (SPEC 11 y 12).
+- [x] Las capturas de antes y después de las tres rutas no muestran diferencias visuales.
+- [x] La skill `integrar-juego` indica registrar las pantallas con `next/dynamic`.
+- [x] `npm run lint` y `npm run build` pasan, sin dependencias nuevas en `package.json`.
 
 ---
 
@@ -76,11 +76,11 @@ No hay datos nuevos. Los resultados se anotan en la sección «Mediciones» de e
 | Ruta                      | Momento | Perf. | FCP   | LCP   | TBT    | CLS |
 | ------------------------- | ------- | ----- | ----- | ----- | ------ | --- |
 | `/`                       | Antes   | 94    | 0,8 s | 3,0 s | 47 ms  | 0   |
-| `/`                       | Después |       |       |       |        |     |
+| `/`                       | Después | 95    | 0,8 s | 3,0 s | 38 ms  | 0   |
 | `/juegos`                 | Antes   | 99    | 0,8 s | 2,0 s | 52 ms  | 0   |
-| `/juegos`                 | Después |       |       |       |        |     |
+| `/juegos`                 | Después | 99    | 0,8 s | 2,0 s | 44 ms  | 0   |
 | `/juegos/asteroids/jugar` | Antes   | 73    | 0,8 s | 4,0 s | 570 ms | 0   |
-| `/juegos/asteroids/jugar` | Después |       |       |       |        |     |
+| `/juegos/asteroids/jugar` | Después | 92    | 0,8 s | 3,3 s | 82 ms  | 0   |
 
 ---
 
