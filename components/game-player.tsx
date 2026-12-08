@@ -1,20 +1,14 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useEffect, useState, type ComponentType } from "react";
+import { Suspense, use, useEffect, useState, type ComponentType } from "react";
 import { Leaderboard } from "@/components/leaderboard";
-import { ArkanoidScreen } from "@/components/arkanoid-screen";
-import { AsteroidsScreen } from "@/components/asteroids-screen";
-import { FroggerScreen } from "@/components/frogger-screen";
-import { SnakeScreen } from "@/components/snake-screen";
-import { TetrisScreen } from "@/components/tetris-screen";
 import { TouchControls } from "@/components/touch-controls";
 import type { Game } from "@/lib/games";
 import { useSession } from "@/lib/session";
 import { DEFAULT_SKIN, SKINS, type SkinId } from "@/lib/skins";
-import { fetchLeaderboard } from "@/lib/supabase/fetch-leaderboard";
 import type { LeaderboardRow } from "@/lib/supabase/scores";
-import { submitScore } from "@/lib/supabase/submit-score";
 
 type ScreenProps = {
   paused: boolean;
@@ -28,13 +22,33 @@ type ScreenProps = {
   onGameOver: (finalScore: number) => void;
 };
 
-// Cada juego del catálogo (lib/games.ts) necesita aquí su pantalla.
+// Ocupa toda la .crt-screen, que ya fija el tamaño: sin salto de layout.
+const loading = () => <div className="crt-content">CARGANDO…</div>;
+
+// Cada juego del catálogo (lib/games.ts) necesita aquí su pantalla, con
+// next/dynamic para descargar solo el motor del juego abierto.
 const SCREENS: Record<string, ComponentType<ScreenProps>> = {
-  asteroids: AsteroidsScreen,
-  tetris: TetrisScreen,
-  arkanoid: ArkanoidScreen,
-  snake: SnakeScreen,
-  frogger: FroggerScreen,
+  asteroids: dynamic(
+    () =>
+      import("@/components/asteroids-screen").then((m) => m.AsteroidsScreen),
+    { loading },
+  ),
+  tetris: dynamic(
+    () => import("@/components/tetris-screen").then((m) => m.TetrisScreen),
+    { loading },
+  ),
+  arkanoid: dynamic(
+    () => import("@/components/arkanoid-screen").then((m) => m.ArkanoidScreen),
+    { loading },
+  ),
+  snake: dynamic(
+    () => import("@/components/snake-screen").then((m) => m.SnakeScreen),
+    { loading },
+  ),
+  frogger: dynamic(
+    () => import("@/components/frogger-screen").then((m) => m.FroggerScreen),
+    { loading },
+  ),
 };
 
 // Juegos cuya pantalla ya aplica la prop skin; solo en ellos sale el selector.
@@ -46,9 +60,49 @@ const SKINNED = new Set([
   "frogger",
 ]);
 
+// Valores iniciales de cada motor: el HUD sale en el primer pintado (es el LCP)
+// sin esperar a que descargue el juego. Deben coincidir con lib/<id>/engine.ts.
+const HUD: Record<string, { lives?: number; level?: number; lines?: number }> =
+  {
+    asteroids: { lives: 3, level: 1 },
+    tetris: { level: 1, lines: 0 },
+    arkanoid: { lives: 3, level: 1 },
+    snake: { level: 1 },
+    frogger: { lives: 3, level: 1 },
+  };
+
 const fmt = (n: number) => n.toLocaleString("es-ES");
 
-export function GamePlayer({ game }: { game: Game }) {
+type Board = { rows: LeaderboardRow[]; error: boolean };
+
+// board: undefined = lo que envió el servidor, null = reintentando.
+function PlayerBoard({
+  initial,
+  board,
+  onRetry,
+}: {
+  initial: Promise<Board>;
+  board: Board | null | undefined;
+  onRetry: () => void;
+}) {
+  const shown = board === undefined ? use(initial) : board;
+  return (
+    <Leaderboard
+      rows={shown?.rows ?? []}
+      loading={shown === null}
+      error={shown?.error ?? false}
+      onRetry={onRetry}
+    />
+  );
+}
+
+export function GamePlayer({
+  game,
+  initialBoard,
+}: {
+  game: Game;
+  initialBoard: Promise<Board>;
+}) {
   const { user } = useSession();
   const [score, setScore] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -59,9 +113,15 @@ export function GamePlayer({ game }: { game: Game }) {
   // null = usar el nombre de la sesión (que se carga tras hidratar) o "INVITADO".
   const [edited, setEdited] = useState<string | null>(null);
   // null = el juego no emite ese dato y el HUD no lo muestra.
-  const [lives, setLives] = useState<number | null>(null);
-  const [level, setLevel] = useState<number | null>(null);
-  const [lines, setLines] = useState<number | null>(null);
+  const [lives, setLives] = useState<number | null>(
+    HUD[game.id]?.lives ?? null,
+  );
+  const [level, setLevel] = useState<number | null>(
+    HUD[game.id]?.level ?? null,
+  );
+  const [lines, setLines] = useState<number | null>(
+    HUD[game.id]?.lines ?? null,
+  );
   const [runId, setRunId] = useState(0);
   const [endSignal, setEndSignal] = useState(0);
 
@@ -91,18 +151,22 @@ export function GamePlayer({ game }: { game: Game }) {
   const name = edited ?? user?.name ?? "INVITADO";
   const Screen = SCREENS[game.id];
 
-  // null = cargando; se conservan las filas anteriores mientras se recarga tras guardar.
-  const [board, setBoard] = useState<{
-    rows: LeaderboardRow[];
-    error: boolean;
-  } | null>(null);
+  // Se conservan las filas anteriores mientras se recarga tras guardar.
+  const [board, setBoard] = useState<Board | null | undefined>(undefined);
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
+    if (reloadKey === 0) return; // la primera carga la trae el servidor
     let stale = false; // evita que una respuesta antigua pise a una más reciente
-    fetchLeaderboard(game.id).then(({ rows, error }) => {
-      if (!stale) setBoard({ rows, error: error !== null });
-    });
+    // import() para no descargar Supabase en la primera carga.
+    import("@/lib/supabase/fetch-leaderboard")
+      .then((m) => m.fetchLeaderboard(game.id))
+      .then(({ rows, error }) => {
+        if (!stale) setBoard({ rows, error: error !== null });
+      })
+      .catch(() => {
+        if (!stale) setBoard({ rows: [], error: true });
+      });
     return () => {
       stale = true;
     };
@@ -121,7 +185,9 @@ export function GamePlayer({ game }: { game: Game }) {
     if (saving) return;
     setSaving(true);
     setSaveError(false);
-    const { error } = await submitScore({ gameId: game.id, name, score });
+    const { error } = await import("@/lib/supabase/submit-score")
+      .then((m) => m.submitScore({ gameId: game.id, name, score }))
+      .catch(() => ({ error: "sin conexión" }));
     setSaving(false);
     if (error) setSaveError(true);
     else {
@@ -267,15 +333,16 @@ export function GamePlayer({ game }: { game: Game }) {
       </div>
 
       <div style={{ marginTop: 28 }}>
-        <Leaderboard
-          rows={board?.rows ?? []}
-          loading={board === null}
-          error={board?.error ?? false}
-          onRetry={() => {
-            setBoard(null);
-            setReloadKey((k) => k + 1);
-          }}
-        />
+        <Suspense fallback={<Leaderboard rows={[]} loading />}>
+          <PlayerBoard
+            initial={initialBoard}
+            board={board}
+            onRetry={() => {
+              setBoard(null);
+              setReloadKey((k) => k + 1);
+            }}
+          />
+        </Suspense>
       </div>
 
       {over && (

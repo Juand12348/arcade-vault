@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { GamePlayer } from "@/components/game-player";
 import { GAMES } from "@/lib/games";
+import { getLeaderboard } from "@/lib/supabase/scores";
 
 // El await de params bloquea a propósito (404 real): se excluye de la validación de navegación instantánea.
 export const instant = false;
@@ -15,5 +16,10 @@ export default async function Page(props: PageProps<"/juegos/[id]/jugar">) {
   const { id } = await props.params;
   const game = GAMES.find((g) => g.id === id);
   if (!game) notFound();
-  return <GamePlayer game={game} />;
+  // Sin await: el top 10 llega por streaming en el HTML, dentro del <Suspense> del reproductor.
+  const initialBoard = getLeaderboard(id).then(
+    (rows) => ({ rows, error: false }),
+    () => ({ rows: [], error: true }),
+  );
+  return <GamePlayer game={game} initialBoard={initialBoard} />;
 }

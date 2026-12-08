@@ -31,7 +31,7 @@ export function TetrisScreen({
   const cbRef = useRef({ onScore, onLevel, onLines, onGameOver });
   const pausedRef = useRef(paused);
   const lastRunId = useRef(runId);
-  const lastEndSignal = useRef(endSignal);
+  const lastEndSignal = useRef(0); // 0: atiende un FIN pulsado mientras cargaba
 
   useEffect(() => {
     cbRef.current = { onScore, onLevel, onLines, onGameOver };

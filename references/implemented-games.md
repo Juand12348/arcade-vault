@@ -51,6 +51,18 @@ Todos puntúan en la tabla `scores` de Supabase. Ninguno tiene sonido ni gamepad
 - Móvil: cruceta, un salto por toque (mantener no repite); A y B sin uso.
 - Skins `clasico` (por defecto), `neon` y `retro` (`lib/frogger/skins.ts`). Se eligen con los botones sobre la pantalla; se guardan en `localStorage` (`av_skin_frogger`).
 
+## Rendimiento
+
+Lighthouse móvil sobre `/juegos/<id>/jugar` con el build de producción local, mediana de 3 pasadas (2026-12-08). «Antes» es previo a cargar Supabase con `import()` en el reproductor (SPEC 13). Arkanoid: 5 pasadas, tras decodificar el spritesheet con `decode()` (90 → 93, TBT 271 → 125 ms).
+
+| `id` | Perf. antes | Perf. | FCP | LCP | TBT | CLS |
+|---|---|---|---|---|---|---|
+| `asteroids` | 84 | 92 | 0,8 s | 2,9 s | 101 ms | 0 |
+| `tetris` | 100 | 98 | 0,8 s | 0,8 s | 164 ms | 0 |
+| `arkanoid` | 81 | 93 | 0,8 s | 2,9 s | 125 ms | 0 |
+| `snake` | 91 | 91 | 0,8 s | 3,3 s | 91 ms | 0 |
+| `frogger` | 92 | 91 | 0,8 s | 3,1 s | 189 ms | 0 |
+
 ## Controles táctiles
 
 Specs: `specs/11-controles-tactiles.md` y `specs/12-mando-neon-movil.md` (aspecto). Solo con `@media (pointer: coarse)` y solo en `/juegos/[id]/jugar`; en escritorio con ratón no cambia nada.
