@@ -20,10 +20,10 @@ El inicio de sesión con Google y GitHub **no entra aquí**: va en una spec post
 **Dentro:**
 
 1. **Registro** en `/auth` (pestaña «CREAR CUENTA»): username, correo y contraseña. Se crea el usuario con `supabase.auth.signUp` y su fila en `profiles`.
-2. **Confirmación de correo obligatoria.** Tras registrarse se muestra el aviso «Revisa tu correo»; no hay sesión hasta pulsar el enlace. El enlace llega a `app/auth/confirm/route.ts`, que valida el `token_hash` con `verifyOtp` y redirige.
+2. **Confirmación de correo obligatoria.** Tras registrarse se muestra el aviso «Revisa tu correo»; no hay sesión hasta pulsar el enlace. El enlace llega a `app/auth/confirm/route.ts`, que valida el `code` (PKCE) con `exchangeCodeForSession` o el `token_hash` con `verifyOtp`, y redirige.
 3. **Login** en `/auth` (pestaña «INICIAR SESIÓN») con **correo + contraseña** (`signInWithPassword`). Si el correo no está confirmado se avisa con un mensaje claro.
 4. **Logout** desde el botón del `Nav` (escritorio) y el panel móvil (`signOut` de Supabase).
-5. **Recuperar contraseña:** enlace «¿Olvidaste tu contraseña?» en el login → `/auth/olvide` (pide el correo, `resetPasswordForEmail`) → enlace del correo a `/auth/confirm` (tipo `recovery`) → `/auth/restablecer` (nueva contraseña, `updateUser`).
+5. **Recuperar contraseña:** enlace «¿Olvidaste tu contraseña?» en el login → `/auth/olvide` (pide el correo, `resetPasswordForEmail`) → enlace del correo a `/auth/confirm` (vía `redirectTo`) → `/auth/restablecer` (nueva contraseña, `updateUser`).
 6. **Tabla `profiles`** (ver «Modelo de datos») creada por un trigger al registrarse. El username es único sin distinguir mayúsculas, se fija al registrarse y no se edita.
 7. **`proxy.ts`** (convención de Next 16, no `middleware.ts`) que refresca la sesión en cada petición y redirige `/auth` a `/` si ya hay sesión. Ninguna otra ruta exige login.
 8. **Sesión real en cliente:** `lib/session.tsx` pasa a leer Supabase Auth y mantiene `{ user, signOut }` con `user: { name } | null`, donde `name` es el username del perfil. `Nav` y `game-player` no cambian de contrato.
@@ -64,7 +64,7 @@ El inicio de sesión con Google y GitHub **no entra aquí**: va en una spec post
 
 - Authentication → Providers → Email: **Confirm email** activado; contraseña mínima de 8.
 - Authentication → URL Configuration: **Site URL** y **Redirect URLs** con `http://localhost:3000/**` y la URL de producción.
-- Plantillas «Confirm signup» y «Reset password» con enlace `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next=/` (`type=recovery&next=/auth/restablecer` en la de recuperación).
+- Plantillas de correo: Supabase **no permite editarlas sin SMTP propio**, así que se usan las de por defecto. Los enlaces llegan a `/auth/confirm` con `redirectTo` (recuperación) y `emailRedirectTo` (registro), y llevan un `code` PKCE. Con SMTP propio se podrían usar plantillas con `token_hash` (`{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next=/`).
 
 No hay variables de entorno nuevas.
 
@@ -117,21 +117,23 @@ No hay variables de entorno nuevas.
 - **Sí:** `useSession` conserva `{ user, signOut }`, con `user.name` = username. **No:** tocar `game-player.tsx` ni mantener ambas sesiones a la vez.
 - **Sí:** llamadas a Supabase desde el cliente con el cliente de `@supabase/ssr` ya instalado. **No:** server actions para el formulario ni dependencias nuevas.
 - **Sí:** el username no se edita. **No:** pantalla de cuenta, porque cambiarlo afecta a la unicidad y al historial del ranking.
+- **Sí:** plantillas de correo por defecto con `redirectTo`/`emailRedirectTo` y canje del `code` PKCE en `/auth/confirm`. **No:** plantillas propias, porque exigen SMTP propio. Consecuencia aceptada: el enlace solo funciona en el mismo navegador que lo pidió.
 
 ---
 
 ## Riesgos
 
-| Riesgo                                                                                      | Mitigación                                                                                                                                            |
-| ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| El límite de correos del SMTP por defecto de Supabase corta el registro durante las pruebas | Probar con pocas cuentas; si se agota, esperar o usar el panel para confirmar el usuario de prueba.                                                   |
-| Los ajustes del panel (Confirm email, URLs, plantillas) no se pueden aplicar por MCP        | Paso 1 los lista; el criterio de confirmación falla si están mal, así que se detecta al verificar.                                                    |
-| Error de plantilla: el enlace del correo no apunta a `/auth/confirm`                        | Copiar las URLs exactas de «Modelo de datos»; probar el enlace real o `verifyOtp` con un token de prueba.                                             |
-| El trigger falla y bloquea el registro con «Database error saving new user»                 | Comprobar disponibilidad antes de `signUp`, mapear el error genérico a «No se pudo crear la cuenta» y probar carreras.                                |
-| `proxy.ts` rompe el `cacheComponents` o la precarga de rutas                                | Leer la guía local de `proxy`, excluir estáticos en el `matcher` y volver a medir Lighthouse (SPEC 13).                                               |
-| Desajuste de hidratación al leer la sesión en cliente                                       | Primer render en `null` y carga tras montar, como hace hoy `SessionProvider`.                                                                         |
-| Enumeración de cuentas por el mensaje de error o por `/auth/olvide`                         | Mensaje único de credenciales incorrectas y misma respuesta en recuperación exista o no el correo. El username sí es público (lectura de `profiles`). |
-| Un invitado se hace pasar por un usuario registrado en el ranking                           | Aceptado y documentado; queda para una spec de antitrampas.                                                                                           |
+| Riesgo                                                                                      | Mitigación                                                                                                                                                |
+| ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| El límite de correos del SMTP por defecto de Supabase corta el registro durante las pruebas | Probar con pocas cuentas; si se agota, esperar o usar el panel para confirmar el usuario de prueba.                                                       |
+| Los ajustes del panel (Confirm email, URLs, plantillas) no se pueden aplicar por MCP        | Paso 1 los lista; el criterio de confirmación falla si están mal, así que se detecta al verificar.                                                        |
+| Error de plantilla: el enlace del correo no apunta a `/auth/confirm`                        | Copiar las URLs exactas de «Modelo de datos»; probar el enlace real o `verifyOtp` con un token de prueba.                                                 |
+| El trigger falla y bloquea el registro con «Database error saving new user»                 | Comprobar disponibilidad antes de `signUp`, mapear el error genérico a «No se pudo crear la cuenta» y probar carreras.                                    |
+| `proxy.ts` rompe el `cacheComponents` o la precarga de rutas                                | Leer la guía local de `proxy`, excluir estáticos en el `matcher` y volver a medir Lighthouse (SPEC 13).                                                   |
+| Desajuste de hidratación al leer la sesión en cliente                                       | Primer render en `null` y carga tras montar, como hace hoy `SessionProvider`.                                                                             |
+| Enumeración de cuentas por el mensaje de error o por `/auth/olvide`                         | Mensaje único de credenciales incorrectas y misma respuesta en recuperación exista o no el correo. El username sí es público (lectura de `profiles`).     |
+| Un invitado se hace pasar por un usuario registrado en el ranking                           | Aceptado y documentado; queda para una spec de antitrampas.                                                                                               |
+| El `code` PKCE solo se canjea en el mismo navegador que pidió el correo                     | Documentado con un comentario `shortcut:`; se resuelve con SMTP propio y plantillas `token_hash`. Si falla, `/auth?error=enlace` invita a iniciar sesión. |
 
 ---
 

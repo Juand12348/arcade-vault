@@ -49,9 +49,14 @@ export function Nav() {
           <span>CRÉDITOS · 03</span>
         </div>
         {user ? (
-          <button className="btn ghost auth-btn" onClick={signOut}>
-            {user.name} ▾
-          </button>
+          <>
+            <div className="coin-counter" style={{ marginLeft: 16 }}>
+              <span>{user.name}</span>
+            </div>
+            <button className="btn ghost auth-btn" onClick={signOut}>
+              Cerrar sesión
+            </button>
+          </>
         ) : (
           <Link href="/auth" className="btn auth-btn">
             Iniciar Sesión
@@ -90,16 +95,28 @@ export function Nav() {
           Acerca de
         </Link>
         {user ? (
-          <button
-            type="button"
-            className="link"
-            onClick={() => {
-              signOut();
-              close();
-            }}
-          >
-            Cerrar sesión · {user.name}
-          </button>
+          <>
+            <div
+              className="pixel"
+              style={{
+                fontSize: 11,
+                padding: "14px 12px",
+                color: "var(--cyan)",
+              }}
+            >
+              {user.name}
+            </div>
+            <button
+              type="button"
+              className="link"
+              onClick={() => {
+                signOut();
+                close();
+              }}
+            >
+              Cerrar sesión
+            </button>
+          </>
         ) : (
           <Link href="/auth" className={cls(active.auth)} onClick={close}>
             Iniciar Sesión

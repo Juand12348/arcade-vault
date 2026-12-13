@@ -14,8 +14,15 @@ export async function GET(request: NextRequest) {
   // Solo rutas internas: evita redirecciones abiertas (`//evil.com`, `/\evil.com`).
   const safeNext = /^\/(?![/\\])/.test(next) ? next : "/";
 
-  if (tokenHash && type && TYPES.includes(type)) {
-    const supabase = await createClient();
+  const code = searchParams.get("code");
+
+  const supabase = await createClient();
+  if (code) {
+    // PKCE (plantillas por defecto, sin SMTP propio).
+    // shortcut: el verificador vive en una cookie, así que solo canjea en el mismo navegador que pidió el correo; con SMTP propio usar plantillas token_hash.
+    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    if (!error) redirect(safeNext);
+  } else if (tokenHash && type && TYPES.includes(type)) {
     const { error } = await supabase.auth.verifyOtp({
       type,
       token_hash: tokenHash,

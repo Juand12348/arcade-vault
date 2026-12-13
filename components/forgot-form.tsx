@@ -16,7 +16,9 @@ export function ForgotForm() {
     setError(null);
     setLoading(true);
     try {
-      const { error } = await createClient().auth.resetPasswordForEmail(email);
+      const { error } = await createClient().auth.resetPasswordForEmail(email, {
+        redirectTo: `${location.origin}/auth/confirm?next=/auth/restablecer`,
+      });
       // Misma respuesta exista o no la cuenta; solo se informa del límite de envíos.
       if (error?.code?.startsWith("over_")) setError(authMessage(error));
       else setSent(true);

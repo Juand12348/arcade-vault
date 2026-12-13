@@ -16,7 +16,9 @@ export function AuthForm() {
   const [pass, setPass] = useState("");
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(
-    linkError ? "El enlace ha caducado o no es válido." : null,
+    linkError
+      ? "El enlace ha caducado o no es válido. Si ya confirmaste tu correo, inicia sesión."
+      : null,
   );
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
@@ -56,7 +58,10 @@ export function AuthForm() {
     const { data, error } = await supabase.auth.signUp({
       email,
       password: pass,
-      options: { data: { username } },
+      options: {
+        data: { username },
+        emailRedirectTo: `${location.origin}/auth/confirm?next=/`,
+      },
     });
     if (error) return setError(authMessage(error));
     // Con "Confirm email" activo, un correo ya registrado no da error: vuelve sin identidades.
