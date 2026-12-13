@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useState, type SyntheticEvent } from "react";
 import { authMessage } from "@/lib/auth-errors";
 import { createClient } from "@/lib/supabase/client";
 
@@ -65,7 +65,7 @@ export function AuthForm() {
     setSent(true);
   };
 
-  const submit = async (e: FormEvent) => {
+  const submit = async (e: SyntheticEvent) => {
     e.preventDefault();
     setError(null);
     setLoading(true);

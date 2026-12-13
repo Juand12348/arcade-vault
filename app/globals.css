@@ -326,7 +326,12 @@ a {
 .av-mobile-panel.open {
   transform: translateX(0);
 }
-.av-mobile-panel a {
+.av-mobile-panel a,
+.av-mobile-panel button.link {
+  background: none;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
   padding: 14px 12px;
   font-family: var(--pixel);
   font-size: 11px;
