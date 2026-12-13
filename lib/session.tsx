@@ -1,49 +1,72 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+
+import { createClient } from "@/lib/supabase/client";
 
 export type User = { name: string };
 
 type Session = {
   user: User | null;
-  login: (u: User | null) => void;
   signOut: () => void;
 };
 
-const KEY = "av_user";
 const SessionContext = createContext<Session | null>(null);
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   // Empieza en null (igual que el servidor) y se rellena tras hidratar.
   const [user, setUser] = useState<User | null>(null);
+  const currentId = useRef<string | null>(null);
 
   useEffect(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(KEY) || "null");
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- leer localStorage solo es posible en cliente
-      if (saved) setUser(saved);
-    } catch {
-      // JSON corrupto o localStorage no disponible: sin sesión.
-    }
+    const supabase = createClient();
+
+    const load = async (id: string | null, fallback?: string) => {
+      currentId.current = id;
+      if (!id) return setUser(null);
+      const { data } = await supabase
+        .from("profiles")
+        .select("username")
+        .eq("id", id)
+        .maybeSingle();
+      const name = data?.username ?? fallback;
+      // Descarta la respuesta si la sesión cambió mientras se consultaba.
+      if (currentId.current === id) setUser(name ? { name } : null);
+    };
+
+    // INITIAL_SESSION se emite al suscribirse, así que cubre la carga inicial.
+    // Se difiere con setTimeout: no se debe llamar a Supabase dentro del callback.
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      const u = session?.user;
+      setTimeout(() => load(u?.id ?? null, u?.user_metadata?.username), 0);
+    });
+
+    return () => data.subscription.unsubscribe();
   }, []);
 
-  const login = (u: User | null) => {
-    setUser(u);
-    try {
-      if (u) localStorage.setItem(KEY, JSON.stringify(u));
-      else localStorage.removeItem(KEY);
-    } catch {
-      // modo privado: la sesión dura lo que dure la pestaña.
-    }
+  const signOut = () => {
+    currentId.current = null;
+    setUser(null);
+    void createClient().auth.signOut();
   };
 
-  const signOut = () => login(null);
-
-  return <SessionContext.Provider value={{ user, login, signOut }}>{children}</SessionContext.Provider>;
+  return (
+    <SessionContext.Provider value={{ user, signOut }}>
+      {children}
+    </SessionContext.Provider>
+  );
 }
 
 export function useSession(): Session {
   const ctx = useContext(SessionContext);
-  if (!ctx) throw new Error("useSession debe usarse dentro de <SessionProvider>");
+  if (!ctx)
+    throw new Error("useSession debe usarse dentro de <SessionProvider>");
   return ctx;
 }
