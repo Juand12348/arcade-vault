@@ -283,6 +283,21 @@ a {
   background: radial-gradient(circle at 35% 35%, #fff8b0, #f5ff00 60%, #b0b800);
   box-shadow: 0 0 8px var(--yellow);
 }
+.av-avatar {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  object-fit: cover;
+  border: 1px solid var(--cyan);
+  box-shadow: 0 0 8px rgba(0, 240, 255, 0.4);
+  background: var(--bg-2);
+  color: var(--cyan);
+  font-family: var(--pixel);
+  font-size: 11px;
+}
 .av-nav .auth-btn {
   margin-left: 16px;
 }

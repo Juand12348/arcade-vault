@@ -80,6 +80,7 @@ El detalle de cada juego (controles, canvas, HUD, puntuación y origen) está en
 - Tabla `profiles` (`id` → `auth.users`, `username` único `^[A-Z0-9_]{3,10}$`), creada por el trigger `on_auth_user_created`; lectura pública y sin escritura desde cliente. `scores` no está ligada a la cuenta: el invitado guarda como siempre.
 - `proxy.ts` (raíz, helper en `lib/supabase/proxy.ts`) refresca la sesión y redirige `/auth` a `/` si ya hay sesión; ninguna otra ruta exige login. `lib/session.tsx` expone `{ user, signOut }` leyendo Supabase Auth.
 - OAuth (Google y GitHub): `signInWithOAuth` desde `components/auth-form.tsx` con retorno por `/auth/confirm` (mismo `code` PKCE); si el proveedor devuelve `error`, redirige a `/auth?error=oauth`. `handle_new_user()` genera el username (mayúsculas, `A-Z0-9_`, máx. 10, `JUGADOR` si queda corto, sufijo numérico si choca) cuando el proveedor no es `email`. Los secretos de los proveedores viven en el panel de Supabase. Vinculación automática por correo verificado.
+- Avatar en el `Nav`: sale de `user_metadata.avatar_url`/`picture` (Google, GitHub) vía `lib/session.tsx`; sin foto (correo) se muestra la inicial del username.
 - Ajustes de Auth en el panel (no por MCP): Confirm email activado, contraseña mínima de 8, Site URL y Redirect URLs, y plantillas apuntando a `/auth/confirm?token_hash=...&type=email|recovery`.
 - No hay antitrampas: un invitado puede escribir el nombre de otra persona al guardar.
 

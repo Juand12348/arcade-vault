@@ -11,7 +11,7 @@ import {
 
 import { createClient } from "@/lib/supabase/client";
 
-export type User = { name: string };
+export type User = { name: string; avatar?: string };
 
 type Session = {
   user: User | null;
@@ -28,7 +28,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const supabase = createClient();
 
-    const load = async (id: string | null, fallback?: string) => {
+    const load = async (
+      id: string | null,
+      fallback?: string,
+      avatar?: string,
+    ) => {
       currentId.current = id;
       if (!id) return setUser(null);
       const { data } = await supabase
@@ -38,14 +42,19 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         .maybeSingle();
       const name = data?.username ?? fallback;
       // Descarta la respuesta si la sesión cambió mientras se consultaba.
-      if (currentId.current === id) setUser(name ? { name } : null);
+      if (currentId.current === id) setUser(name ? { name, avatar } : null);
     };
 
     // INITIAL_SESSION se emite al suscribirse, así que cubre la carga inicial.
     // Se difiere con setTimeout: no se debe llamar a Supabase dentro del callback.
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
       const u = session?.user;
-      setTimeout(() => load(u?.id ?? null, u?.user_metadata?.username), 0);
+      const meta = u?.user_metadata;
+      setTimeout(
+        () =>
+          load(u?.id ?? null, meta?.username, meta?.avatar_url ?? meta?.picture),
+        0,
+      );
     });
 
     return () => data.subscription.unsubscribe();
