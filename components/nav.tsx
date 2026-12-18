@@ -3,7 +3,23 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { useSession } from "@/lib/session";
+import { useSession, type User } from "@/lib/session";
+
+function Avatar({ user }: { user: User }) {
+  return user.avatar ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      className="av-avatar"
+      src={user.avatar}
+      alt=""
+      referrerPolicy="no-referrer"
+    />
+  ) : (
+    <span className="av-avatar" aria-hidden="true">
+      {user.name[0]}
+    </span>
+  );
+}
 
 export function Nav() {
   const [open, setOpen] = useState(false);
@@ -51,6 +67,7 @@ export function Nav() {
         {user ? (
           <>
             <div className="coin-counter" style={{ marginLeft: 16 }}>
+              <Avatar user={user} />
               <span>{user.name}</span>
             </div>
             <button className="btn ghost auth-btn" onClick={signOut}>
@@ -102,8 +119,12 @@ export function Nav() {
                 fontSize: 11,
                 padding: "14px 12px",
                 color: "var(--cyan)",
+                display: "flex",
+                alignItems: "center",
+                gap: 10,
               }}
             >
+              <Avatar user={user} />
               {user.name}
             </div>
             <button
