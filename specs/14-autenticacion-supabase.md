@@ -1,6 +1,6 @@
 # SPEC 14 — Registro, login y autenticación con Supabase Auth
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 04 (conexión a Supabase), SPEC 06 (leaderboard y nombre en `scores`)
 > **Fecha:** 2026-12-13
 > **Objetivo:** Sustituir la sesión simulada (nombre en `localStorage`) por cuentas reales de Supabase Auth con correo y contraseña, confirmación por correo, username único en `profiles`, recuperación de contraseña y refresco de sesión con `proxy.ts`, sin quitar el modo invitado.
