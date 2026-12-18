@@ -14,6 +14,11 @@ export async function GET(request: NextRequest) {
   // Solo rutas internas: evita redirecciones abiertas (`//evil.com`, `/\evil.com`).
   const safeNext = /^\/(?![/\\])/.test(next) ? next : "/";
 
+  // El proveedor OAuth (o el usuario al cancelar) devuelve `error`/`error_description`.
+  if (searchParams.has("error") || searchParams.has("error_description")) {
+    redirect("/auth?error=oauth");
+  }
+
   const code = searchParams.get("code");
 
   const supabase = await createClient();

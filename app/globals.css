@@ -1515,8 +1515,36 @@ a {
   color: var(--cyan);
   text-shadow: 0 0 6px rgba(0, 245, 255, 0.5);
 }
+.auth-social {
+  display: grid;
+  gap: 10px;
+}
+.auth-social .btn {
+  width: 100%;
+  text-align: center;
+}
+.auth-social .btn:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+.auth-or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-faint);
+}
+.auth-or::before,
+.auth-or::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--line);
+}
 .field {
   display: flex;
+  flex-direction: column;
   flex-direction: column;
   gap: 6px;
   margin-bottom: 12px;

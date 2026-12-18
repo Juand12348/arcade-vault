@@ -1,3 +1,7 @@
+/** `/auth?error=oauth`: el usuario canceló o el proveedor devolvió un error. */
+export const OAUTH_ERROR =
+  "No se pudo iniciar sesión con Google/GitHub. Inténtalo de nuevo.";
+
 /** Traduce los errores de Supabase Auth a mensajes en español. */
 export function authMessage(error: {
   code?: string;

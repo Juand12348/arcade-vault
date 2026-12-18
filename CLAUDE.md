@@ -50,15 +50,15 @@ Arcade Vault: plataforma para jugar online y competir por la mayor cantidad de p
 
 ## Funcionalidades
 
-| Ruta                 | Qué hace                                                                                        |
-| -------------------- | ----------------------------------------------------------------------------------------------- |
-| `/`                  | Home. Sus cifras y rankings son datos de ejemplo (`lib/home-data.ts`)                           |
-| `/juegos`            | Biblioteca con portada y mejor puntuación real                                                  |
-| `/juegos/[id]`       | Detalle: mejor global, partidas guardadas y top 10                                              |
-| `/juegos/[id]/jugar` | Reproductor: HUD, pausa, FIN, guardar puntuación y top 10                                       |
-| `/salon`             | Salón de la Fama: una pestaña por fila de `games` (`?juego=<id>`)                               |
-| `/acerca`            | Información y formulario de contacto (server action con Resend y honeypot)                      |
-| `/auth`              | Registro y login con Supabase Auth (correo + contraseña, confirmación por correo, username en `profiles`). Subrutas `/auth/confirm`, `/auth/olvide`, `/auth/restablecer`. Modo invitado sin sesión |
+| Ruta                 | Qué hace                                                                                                                                                                                                                        |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`                  | Home. Sus cifras y rankings son datos de ejemplo (`lib/home-data.ts`)                                                                                                                                                           |
+| `/juegos`            | Biblioteca con portada y mejor puntuación real                                                                                                                                                                                  |
+| `/juegos/[id]`       | Detalle: mejor global, partidas guardadas y top 10                                                                                                                                                                              |
+| `/juegos/[id]/jugar` | Reproductor: HUD, pausa, FIN, guardar puntuación y top 10                                                                                                                                                                       |
+| `/salon`             | Salón de la Fama: una pestaña por fila de `games` (`?juego=<id>`)                                                                                                                                                               |
+| `/acerca`            | Información y formulario de contacto (server action con Resend y honeypot)                                                                                                                                                      |
+| `/auth`              | Registro y login con Supabase Auth (correo + contraseña, o Google y GitHub por OAuth; confirmación por correo, username en `profiles`). Subrutas `/auth/confirm`, `/auth/olvide`, `/auth/restablecer`. Modo invitado sin sesión |
 
 ## Arquitectura de juegos
 
@@ -79,6 +79,7 @@ El detalle de cada juego (controles, canvas, HUD, puntuación y origen) está en
 - Lecturas en servidor: `lib/supabase/scores.ts` (`getLeaderboard`, `getGameStats`, `getGames`). En cliente: `fetch-leaderboard.ts` y `submit-score.ts`.
 - Tabla `profiles` (`id` → `auth.users`, `username` único `^[A-Z0-9_]{3,10}$`), creada por el trigger `on_auth_user_created`; lectura pública y sin escritura desde cliente. `scores` no está ligada a la cuenta: el invitado guarda como siempre.
 - `proxy.ts` (raíz, helper en `lib/supabase/proxy.ts`) refresca la sesión y redirige `/auth` a `/` si ya hay sesión; ninguna otra ruta exige login. `lib/session.tsx` expone `{ user, signOut }` leyendo Supabase Auth.
+- OAuth (Google y GitHub): `signInWithOAuth` desde `components/auth-form.tsx` con retorno por `/auth/confirm` (mismo `code` PKCE); si el proveedor devuelve `error`, redirige a `/auth?error=oauth`. `handle_new_user()` genera el username (mayúsculas, `A-Z0-9_`, máx. 10, `JUGADOR` si queda corto, sufijo numérico si choca) cuando el proveedor no es `email`. Los secretos de los proveedores viven en el panel de Supabase. Vinculación automática por correo verificado.
 - Ajustes de Auth en el panel (no por MCP): Confirm email activado, contraseña mínima de 8, Site URL y Redirect URLs, y plantillas apuntando a `/auth/confirm?token_hash=...&type=email|recovery`.
 - No hay antitrampas: un invitado puede escribir el nombre de otra persona al guardar.
 
