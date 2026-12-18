@@ -3,22 +3,24 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type SyntheticEvent } from "react";
-import { authMessage } from "@/lib/auth-errors";
+import { authMessage, OAUTH_ERROR } from "@/lib/auth-errors";
 import { createClient } from "@/lib/supabase/client";
 
 const USERNAME_RE = /^[A-Z0-9_]{3,10}$/;
 
 export function AuthForm() {
   const router = useRouter();
-  const linkError = useSearchParams().get("error") === "enlace";
+  const errorParam = useSearchParams().get("error");
   const [tab, setTab] = useState<"in" | "up">("in");
   const [user, setUser] = useState("");
   const [pass, setPass] = useState("");
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(
-    linkError
-      ? "El enlace ha caducado o no es válido. Si ya confirmaste tu correo, inicia sesión."
-      : null,
+    errorParam === "oauth"
+      ? OAUTH_ERROR
+      : errorParam === "enlace"
+        ? "El enlace ha caducado o no es válido. Si ya confirmaste tu correo, inicia sesión."
+        : null,
   );
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
