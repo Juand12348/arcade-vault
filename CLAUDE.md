@@ -58,7 +58,7 @@ Arcade Vault: plataforma para jugar online y competir por la mayor cantidad de p
 | `/juegos/[id]/jugar` | Reproductor: HUD, pausa, FIN, guardar puntuación y top 10                                       |
 | `/salon`             | Salón de la Fama: una pestaña por fila de `games` (`?juego=<id>`)                               |
 | `/acerca`            | Información y formulario de contacto (server action con Resend y honeypot)                      |
-| `/auth`              | Sesión **simulada**: solo un nombre en `localStorage` (`lib/session.tsx`). No hay Supabase Auth |
+| `/auth`              | Registro y login con Supabase Auth (correo + contraseña, confirmación por correo, username en `profiles`). Subrutas `/auth/confirm`, `/auth/olvide`, `/auth/restablecer`. Modo invitado sin sesión |
 
 ## Arquitectura de juegos
 
@@ -77,7 +77,10 @@ El detalle de cada juego (controles, canvas, HUD, puntuación y origen) está en
 
 - Tablas `games` (`id`, `title`) y `scores` (`game_id`, `name` de 1–10 caracteres, `score` entre 0 y 10000000). RLS: lectura pública e inserción anónima solo en `scores`; sin `update` ni `delete`.
 - Lecturas en servidor: `lib/supabase/scores.ts` (`getLeaderboard`, `getGameStats`, `getGames`). En cliente: `fetch-leaderboard.ts` y `submit-score.ts`.
-- No hay antitrampas ni `proxy.ts` para refrescar sesión.
+- Tabla `profiles` (`id` → `auth.users`, `username` único `^[A-Z0-9_]{3,10}$`), creada por el trigger `on_auth_user_created`; lectura pública y sin escritura desde cliente. `scores` no está ligada a la cuenta: el invitado guarda como siempre.
+- `proxy.ts` (raíz, helper en `lib/supabase/proxy.ts`) refresca la sesión y redirige `/auth` a `/` si ya hay sesión; ninguna otra ruta exige login. `lib/session.tsx` expone `{ user, signOut }` leyendo Supabase Auth.
+- Ajustes de Auth en el panel (no por MCP): Confirm email activado, contraseña mínima de 8, Site URL y Redirect URLs, y plantillas apuntando a `/auth/confirm?token_hash=...&type=email|recovery`.
+- No hay antitrampas: un invitado puede escribir el nombre de otra persona al guardar.
 
 ## Variables de entorno
 

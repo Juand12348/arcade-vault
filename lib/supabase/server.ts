@@ -18,7 +18,7 @@ export async function createClient() {
               cookieStore.set(name, value, options),
             );
           } catch {
-            // Server Components no pueden escribir cookies; se ignora (no hay proxy.ts todavía).
+            // Server Components no pueden escribir cookies; se ignora; proxy.ts refresca la sesión.
           }
         },
       },

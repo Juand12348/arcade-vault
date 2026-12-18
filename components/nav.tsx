@@ -30,10 +30,18 @@ export function Nav() {
           </div>
         </Link>
         <div className="links">
-          <Link href="/" className={cls(active.inicio)}>Inicio</Link>
-          <Link href="/juegos" className={cls(active.biblioteca)}>Biblioteca</Link>
-          <Link href="/salon" className={cls(active.salon)}>Salón de la Fama</Link>
-          <Link href="/acerca" className={cls(active.acerca)}>Acerca de</Link>
+          <Link href="/" className={cls(active.inicio)}>
+            Inicio
+          </Link>
+          <Link href="/juegos" className={cls(active.biblioteca)}>
+            Biblioteca
+          </Link>
+          <Link href="/salon" className={cls(active.salon)}>
+            Salón de la Fama
+          </Link>
+          <Link href="/acerca" className={cls(active.acerca)}>
+            Acerca de
+          </Link>
         </div>
         <div className="spacer"></div>
         <div className="coin-counter">
@@ -41,23 +49,90 @@ export function Nav() {
           <span>CRÉDITOS · 03</span>
         </div>
         {user ? (
-          <button className="btn ghost auth-btn" onClick={signOut}>{user.name} ▾</button>
+          <>
+            <div className="coin-counter" style={{ marginLeft: 16 }}>
+              <span>{user.name}</span>
+            </div>
+            <button className="btn ghost auth-btn" onClick={signOut}>
+              Cerrar sesión
+            </button>
+          </>
         ) : (
-          <Link href="/auth" className="btn auth-btn">Iniciar Sesión</Link>
+          <Link href="/auth" className="btn auth-btn">
+            Iniciar Sesión
+          </Link>
         )}
-        <button className="btn ghost hamburger" onClick={() => setOpen(true)} aria-label="Menú">≡</button>
+        <button
+          className="btn ghost hamburger"
+          onClick={() => setOpen(true)}
+          aria-label="Menú"
+        >
+          ≡
+        </button>
       </nav>
 
-      <div className={"av-mobile-backdrop" + (open ? " open" : "")} onClick={close}></div>
+      <div
+        className={"av-mobile-backdrop" + (open ? " open" : "")}
+        onClick={close}
+      ></div>
       <aside className={"av-mobile-panel" + (open ? " open" : "")}>
-        <div className="pixel neon-cyan" style={{ fontSize: 11, marginBottom: 16 }}>MENÚ</div>
-        <Link href="/" className={cls(active.inicio)} onClick={close}>Inicio</Link>
-        <Link href="/juegos" className={cls(active.biblioteca)} onClick={close}>Biblioteca</Link>
-        <Link href="/salon" className={cls(active.salon)} onClick={close}>Salón de la Fama</Link>
-        <Link href="/acerca" className={cls(active.acerca)} onClick={close}>Acerca de</Link>
-        <Link href="/auth" className={cls(active.auth)} onClick={close}>{user ? "Cuenta" : "Iniciar Sesión"}</Link>
+        <div
+          className="pixel neon-cyan"
+          style={{ fontSize: 11, marginBottom: 16 }}
+        >
+          MENÚ
+        </div>
+        <Link href="/" className={cls(active.inicio)} onClick={close}>
+          Inicio
+        </Link>
+        <Link href="/juegos" className={cls(active.biblioteca)} onClick={close}>
+          Biblioteca
+        </Link>
+        <Link href="/salon" className={cls(active.salon)} onClick={close}>
+          Salón de la Fama
+        </Link>
+        <Link href="/acerca" className={cls(active.acerca)} onClick={close}>
+          Acerca de
+        </Link>
+        {user ? (
+          <>
+            <div
+              className="pixel"
+              style={{
+                fontSize: 11,
+                padding: "14px 12px",
+                color: "var(--cyan)",
+              }}
+            >
+              {user.name}
+            </div>
+            <button
+              type="button"
+              className="link"
+              onClick={() => {
+                signOut();
+                close();
+              }}
+            >
+              Cerrar sesión
+            </button>
+          </>
+        ) : (
+          <Link href="/auth" className={cls(active.auth)} onClick={close}>
+            Iniciar Sesión
+          </Link>
+        )}
         <div style={{ flex: 1 }}></div>
-        <div className="pixel" style={{ fontSize: 9, color: "var(--ink-faint)", letterSpacing: "0.16em" }}>CRÉDITOS · 03</div>
+        <div
+          className="pixel"
+          style={{
+            fontSize: 9,
+            color: "var(--ink-faint)",
+            letterSpacing: "0.16em",
+          }}
+        >
+          CRÉDITOS · 03
+        </div>
       </aside>
     </>
   );
