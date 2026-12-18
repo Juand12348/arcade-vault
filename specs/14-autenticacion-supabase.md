@@ -33,7 +33,7 @@ El inicio de sesión con Google y GitHub **no entra aquí**: va en una spec post
 
 **Fuera de alcance (para specs futuras):**
 
-- Inicio de sesión con Google y GitHub (SPEC 15). Los botones sociales se **retiran** del formulario hasta entonces.
+- Inicio de sesión con Google y GitHub (SPEC 15). Los botones sociales se **retiran** del formulario hasta entonces. ✅ Cumplido en la SPEC 15: los botones vuelven a `/auth`.
 - Vincular `scores` a la cuenta (`user_id`) o restringir el guardado a usuarios registrados: `scores` y su RLS **no cambian**.
 - Página de cuenta (`/cuenta`), cambiar username, correo o contraseña estando logueado, borrar cuenta, avatar.
 - Rutas protegidas (el sitio entero sigue siendo público) y roles.
