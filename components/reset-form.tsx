@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, type SyntheticEvent } from "react";
 import { authMessage } from "@/lib/auth-errors";
+import { isPwnedPassword, PWNED_MESSAGE } from "@/lib/pwned-password";
 import { createClient } from "@/lib/supabase/client";
 
 export function ResetForm() {
@@ -18,6 +19,7 @@ export function ResetForm() {
       return setError("La contraseña debe tener al menos 8 caracteres.");
     setLoading(true);
     try {
+      if (await isPwnedPassword(pass)) return setError(PWNED_MESSAGE);
       const { error } = await createClient().auth.updateUser({
         password: pass,
       });

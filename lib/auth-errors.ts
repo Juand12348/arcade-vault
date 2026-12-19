@@ -7,6 +7,10 @@ export function authMessage(error: {
   code?: string;
   message?: string;
 }): string {
+  // Hook `hook_before_user_created`: se mira el mensaje porque el `code` lo decide Auth.
+  if (error.message?.includes("signup_rate_limit"))
+    return "Demasiados registros desde tu red. Inténtalo de nuevo en una hora.";
+
   switch (error.code) {
     case "invalid_credentials":
       return "Correo o contraseña incorrectos.";
