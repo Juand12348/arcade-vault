@@ -82,6 +82,9 @@ El detalle de cada juego (controles, canvas, HUD, puntuación y origen) está en
 - OAuth (Google y GitHub): `signInWithOAuth` desde `components/auth-form.tsx` con retorno por `/auth/confirm` (mismo `code` PKCE); si el proveedor devuelve `error`, redirige a `/auth?error=oauth`. `handle_new_user()` genera el username (mayúsculas, `A-Z0-9_`, máx. 10, `JUGADOR` si queda corto, sufijo numérico si choca) cuando el proveedor no es `email`. Los secretos de los proveedores viven en el panel de Supabase. Vinculación automática por correo verificado.
 - Avatar en el `Nav`: sale de `user_metadata.avatar_url`/`picture` (Google, GitHub) vía `lib/session.tsx`; sin foto (correo) se muestra la inicial del username.
 - Ajustes de Auth en el panel (no por MCP): Confirm email activado, contraseña mínima de 8, Site URL y Redirect URLs, y plantillas apuntando a `/auth/confirm?token_hash=...&type=email|recovery`.
+- Contraseñas filtradas: `lib/pwned-password.ts` consulta HaveIBeenPwned (k-anonymity) en el registro y al restablecer. Solo en cliente (la protección de Supabase requiere Pro, así que su warning sigue); si la consulta falla, deja pasar.
+- Límite de registros: 5 cuentas por IP y hora con el hook `public.hook_before_user_created` (tabla `signup_attempts`, solo `supabase_auth_admin`). Se activa en el panel (Authentication → Hooks → Before User Created).
+- `rls_auto_enable()` (event trigger `ensure_rls`) activa RLS en cada tabla nueva de `public`; `anon` y `authenticated` no pueden ejecutarla.
 - No hay antitrampas: un invitado puede escribir el nombre de otra persona al guardar.
 
 ## Variables de entorno
@@ -95,6 +98,7 @@ Ver `.env.example`: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABL
 ## Arquitectura / configuración no obvia
 
 - App Router en `app/`. Alias `@/*` apunta a la raíz del repo.
+- `next.config.ts` define los headers de seguridad (sin CSP) para todas las rutas.
 - `next.config.ts` activa `cacheComponents: true`, `partialPrefetching: true` y `experimental.agentFeedback`. `cacheComponents` cambia el modelo de caché/renderizado: consulta la documentación local antes de usar fetch, datos dinámicos o `use cache`.
 - Tailwind CSS v4 se procesa vía `@tailwindcss/turbopack` mediante una regla de Turbopack en `next.config.ts` (no hay `postcss.config`); los tokens de tema están en `app/globals.css` con `@theme inline`.
 - Se usan los tipos globales de props de Next (`LayoutProps<"/">`, `PageProps<"/salon">`), sin importarlos.
