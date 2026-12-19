@@ -43,6 +43,8 @@ Arcade Vault: plataforma para jugar online y competir por la mayor cantidad de p
 
 - `@game-performance` (`.claude/agents/game-performance.md`): recibe uno o varios `id` y los trabaja de uno en uno; revisa el rendimiento del reproductor según `specs/13-rendimiento-lighthouse.md`, implementa lo que falte y mide con Lighthouse móvil. Úsalo después de `/integrar-juego`.
 
+- `@security-auditor` (`.claude/agents/security-auditor.md`): audita la base de datos Supabase y la app contra las SPEC 14–16; solo informa, no cambia nada. Deja el informe en `references/security/audits/` y actualiza `references/security/checklist.md`. Úsalo tras cada spec que toque BD, auth, rutas o server actions, y antes de desplegar.
+
 ## Hooks y MCP
 
 - Hook `PostToolUse` en `Write|Edit` (`.claude/hooks/format-lint.mjs`): Prettier en el archivo tocado y `eslint --fix` en JS/TS. Los errores de ESLint vuelven como contexto.
