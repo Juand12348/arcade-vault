@@ -1,6 +1,6 @@
 # SPEC 16 — Medidas de seguridad básicas
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 04 (conexión a Supabase), SPEC 14 (autenticación), SPEC 15 (Google y GitHub)
 > **Fecha:** 2026-12-19
 > **Objetivo:** Cubrir el checklist de `references/security/checklist.md`: RLS verificada, contraseñas de al menos 8 caracteres y no filtradas, límite de registros por IP, headers de seguridad y warnings de Supabase atendidos.
@@ -104,20 +104,20 @@ No hay variables de entorno ni dependencias nuevas.
 
 ## Criterios de aceptación
 
-- [ ] `games`, `scores`, `profiles` y `signup_attempts` tienen RLS activada.
-- [ ] `get_advisors` de seguridad solo reporta `auth_leaked_password_protection`.
-- [ ] Llamar a `signUp` directamente contra la API con 7 caracteres es rechazado.
-- [ ] Registrarse o restablecer con `password123` muestra el mensaje de contraseña filtrada y no llama a Supabase Auth.
-- [ ] Con `api.pwnedpasswords.com` bloqueado, el registro con una contraseña válida funciona.
-- [ ] La pestaña de red muestra que a HaveIBeenPwned solo se envían 5 caracteres del hash.
-- [ ] El 6º registro en una hora desde la misma IP se rechaza y en `/auth` se ve el mensaje del límite en español.
-- [ ] Ese rechazo también ocurre llamando a la API de Auth sin pasar por la app.
-- [ ] Un registro nuevo con Google o GitHub cuenta para el límite; iniciar sesión con una cuenta existente, por cualquier método, no.
-- [ ] `anon` y `authenticated` no pueden leer `signup_attempts` ni ejecutar el hook.
-- [ ] Las respuestas de `/`, `/juegos/asteroids/jugar` y `/auth` incluyen los 5 headers con los valores de la tabla.
-- [ ] Registro, login, login social, guardado de puntuación y los juegos siguen funcionando.
-- [ ] Lighthouse móvil de `/` y `/juegos/asteroids/jugar` no baja de 90 (SPEC 13).
-- [ ] `npm run lint` y `npm run build` pasan.
+- [x] `games`, `scores`, `profiles` y `signup_attempts` tienen RLS activada.
+- [x] `get_advisors` de seguridad solo reporta `auth_leaked_password_protection`.
+- [x] Llamar a `signUp` directamente contra la API con 7 caracteres es rechazado.
+- [x] Registrarse o restablecer con `password123` muestra el mensaje de contraseña filtrada y no llama a Supabase Auth.
+- [x] Con `api.pwnedpasswords.com` bloqueado, el registro con una contraseña válida funciona.
+- [x] La pestaña de red muestra que a HaveIBeenPwned solo se envían 5 caracteres del hash.
+- [x] El 6º registro en una hora desde la misma IP se rechaza y en `/auth` se ve el mensaje del límite en español.
+- [x] Ese rechazo también ocurre llamando a la API de Auth sin pasar por la app.
+- [x] Un registro nuevo con Google o GitHub cuenta para el límite; iniciar sesión con una cuenta existente, por cualquier método, no.
+- [x] `anon` y `authenticated` no pueden leer `signup_attempts` ni ejecutar el hook.
+- [x] Las respuestas de `/`, `/juegos/asteroids/jugar` y `/auth` incluyen los 5 headers con los valores de la tabla.
+- [x] Registro, login, login social, guardado de puntuación y los juegos siguen funcionando.
+- [x] Lighthouse móvil de `/` y `/juegos/asteroids/jugar` no baja de 90 (SPEC 13).
+- [x] `npm run lint` y `npm run build` pasan.
 
 ---
 
