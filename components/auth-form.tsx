@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type SyntheticEvent } from "react";
 import { authMessage, OAUTH_ERROR } from "@/lib/auth-errors";
+import { isPwnedPassword, PWNED_MESSAGE } from "@/lib/pwned-password";
 import { createClient } from "@/lib/supabase/client";
 
 const USERNAME_RE = /^[A-Z0-9_]{3,10}$/;
@@ -57,6 +58,7 @@ export function AuthForm() {
       .eq("username", username)
       .maybeSingle();
     if (taken) return setError("Ese usuario ya está en uso.");
+    if (await isPwnedPassword(pass)) return setError(PWNED_MESSAGE);
 
     const { data, error } = await supabase.auth.signUp({
       email,
