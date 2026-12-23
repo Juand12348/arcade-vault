@@ -85,10 +85,10 @@ No introduce datos nuevos. Solo en el caso condicional del paso 6 del plan (el h
 - [x] El login con contraseña incorrecta y con correo sin confirmar muestra el mismo mensaje.
 - [x] `forgot-form` muestra el mismo resultado para un correo con cuenta y otro sin ella, salvo `over_request_rate_limit`.
 - [x] Una consulta SQL confirma que `anon` y `authenticated` no tienen privilegios sobre `signup_attempts` ni la política aplica a sus roles; si no, la migración los corrige.
-- [ ] La API de Auth rechaza una contraseña de 7 caracteres y un `username` inválido.
+- [x] La API de Auth rechaza una contraseña de 7 caracteres y un `username` inválido.
 - [x] El riesgo de fuerza bruta y el chequeo solo en cliente quedan escritos como aceptados en `CLAUDE.md`.
 - [x] El checklist marca M1 y B1; el informe nuevo de `@security-auditor` no reporta M1 ni B1.
-- [ ] Registro, login, OAuth, recuperación y guardado de puntuación siguen funcionando.
+- [x] Registro, login, OAuth, recuperación y guardado de puntuación siguen funcionando.
 - [x] `npm run lint` y `npm run build` pasan.
 
 ---
