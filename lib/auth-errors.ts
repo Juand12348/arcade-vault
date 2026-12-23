@@ -12,13 +12,10 @@ export function authMessage(error: {
     return "Demasiados registros desde tu red. Inténtalo de nuevo en una hora.";
 
   switch (error.code) {
+    // Un único mensaje: no revela si el correo tiene cuenta.
     case "invalid_credentials":
-      return "Correo o contraseña incorrectos.";
     case "email_not_confirmed":
-      return "Tu correo aún no está confirmado. Revisa tu bandeja de entrada.";
-    case "user_already_exists":
-    case "email_exists":
-      return "Ese correo ya está registrado.";
+      return "Correo o contraseña incorrectos, o el correo aún no está confirmado.";
     case "weak_password":
       return "La contraseña debe tener al menos 8 caracteres.";
     case "over_email_send_rate_limit":
