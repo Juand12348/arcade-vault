@@ -68,10 +68,13 @@ export function AuthForm() {
         emailRedirectTo: `${location.origin}/auth/confirm?next=/`,
       },
     });
-    if (error) return setError(authMessage(error));
-    // Con "Confirm email" activo, un correo ya registrado no da error: vuelve sin identidades.
-    if (data.user?.identities?.length === 0)
-      return setError("Ese correo ya está registrado.");
+    // Correo ya registrado: misma pantalla que un alta nueva, para no revelar qué correos tienen cuenta.
+    // Con "Confirm email" activo no da error: vuelve sin identidades.
+    const exists =
+      error?.code === "email_exists" ||
+      error?.code === "user_already_exists" ||
+      data.user?.identities?.length === 0;
+    if (error && !exists) return setError(authMessage(error));
     setSent(true);
   };
 
@@ -124,8 +127,30 @@ export function AuthForm() {
         {sent ? (
           <div className="auth-msg ok" role="status">
             <strong>REVISA TU CORREO</strong>
-            Te enviamos un enlace a {email}. Confírmalo para activar tu cuenta e
-            iniciar sesión.
+            Si el correo es válido, te enviamos un enlace a {email}. Confírmalo
+            para activar tu cuenta e iniciar sesión. Si ya tienes cuenta,{" "}
+            <button
+              type="button"
+              style={{
+                color: "var(--cyan)",
+                font: "inherit",
+                background: "none",
+                border: 0,
+                padding: 0,
+                cursor: "pointer",
+              }}
+              onClick={() => {
+                setSent(false);
+                switchTab("in");
+              }}
+            >
+              inicia sesión
+            </button>{" "}
+            o{" "}
+            <Link href="/auth/olvide" style={{ color: "var(--cyan)" }}>
+              recupera tu contraseña
+            </Link>
+            .
           </div>
         ) : (
           <>

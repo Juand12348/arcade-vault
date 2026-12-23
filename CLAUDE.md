@@ -86,6 +86,9 @@ El detalle de cada juego (controles, canvas, HUD, puntuación y origen) está en
 - Ajustes de Auth en el panel (no por MCP): Confirm email activado, contraseña mínima de 8, Site URL y Redirect URLs, y plantillas apuntando a `/auth/confirm?token_hash=...&type=email|recovery`.
 - Contraseñas filtradas: `lib/pwned-password.ts` consulta HaveIBeenPwned (k-anonymity) en el registro y al restablecer. Solo en cliente (la protección de Supabase requiere Pro, así que su warning sigue); si la consulta falla, deja pasar.
 - Límite de registros: 5 cuentas por IP y hora con el hook `public.hook_before_user_created` (tabla `signup_attempts`, solo `supabase_auth_admin`). Se activa en el panel (Authentication → Hooks → Before User Created).
+- Sin enumeración de cuentas (SPEC 17): el registro con correo ya existente muestra la misma pantalla «REVISA TU CORREO»; el login unifica `invalid_credentials` y `email_not_confirmed` en un solo mensaje (`lib/auth-errors.ts`, única fuente de mensajes); `forgot-form` solo muestra error con `over_request_rate_limit`. La API de Auth llamada directamente sigue distinguiendo los casos (aceptado). El username sigue siendo comprobable (`profiles` es pública).
+- `/auth/confirm` valida `next` con `safeNext` (`lib/safe-next.ts`): `new URL` + mismo origen + sin `\`; si no, `/`. Si el origen detrás de un proxy no coincide, comparar con `NEXT_PUBLIC_SITE_URL`.
+- Riesgos aceptados (SPEC 17): sin protección propia de fuerza bruta en el login (solo los límites por defecto de Supabase, sin CAPTCHA); HaveIBeenPwned, el formato del username y el mínimo de 8 se validan en cliente (el servidor impone el mínimo del panel y la constraint `profiles_username_check`).
 - `rls_auto_enable()` (event trigger `ensure_rls`) activa RLS en cada tabla nueva de `public`; `anon` y `authenticated` no pueden ejecutarla.
 - No hay antitrampas: un invitado puede escribir el nombre de otra persona al guardar.
 
