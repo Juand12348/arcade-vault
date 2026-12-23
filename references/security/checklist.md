@@ -32,8 +32,9 @@ headers: async () => [
 - [x] `security definer` con `search_path`, triggers y constraints
 - [x] Pruebas de rol como `anon` y `authenticated`
 - [x] Sin secretos en el repo
-- [ ] `/auth/confirm` sin redirección abierta (M1)
-- [ ] No revelar si un correo existe (B1)
+- [x] `/auth/confirm` sin redirección abierta (M1) — `lib/safe-next.ts`, SPEC 17
+- [x] No revelar si un correo existe (B1) — registro, login y recuperación, SPEC 17
+- [x] `signup_attempts`: secuencia sin privilegios para `anon` y `authenticated` (SPEC 17)
 - [ ] `scores`: `anon` solo inserta `game_id`, `name` y `score` (B2)
 - [ ] Cabeceras anticaché de `@supabase/ssr` en `proxy.ts` (B3)
 - [ ] Límite de envíos en contacto (B4)

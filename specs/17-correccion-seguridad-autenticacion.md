@@ -1,6 +1,6 @@
 # SPEC 17 — Corrección de la seguridad de la autenticación
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 14 (autenticación), SPEC 15 (Google y GitHub), SPEC 16 (medidas de seguridad)
 > **Fecha:** 2026-12-23
 > **Objetivo:** Cerrar la redirección abierta de `/auth/confirm` y la enumeración de correos en registro y login, y dejar verificados o documentados el resto de hallazgos de la revisión de seguridad de la autenticación.
@@ -79,17 +79,17 @@ No introduce datos nuevos. Solo en el caso condicional del paso 6 del plan (el h
 
 ## Criterios de aceptación
 
-- [ ] `/auth/confirm?...&next=/%09/evil.com`, `//evil.com`, `/\evil.com` y `https://evil.com` terminan en `/` y nunca fuera del origen.
-- [ ] `next=/auth/restablecer` sigue funcionando en la recuperación de contraseña.
-- [ ] Registrar un correo ya existente muestra la misma pantalla que un alta nueva y no contiene «ya está registrado».
-- [ ] El login con contraseña incorrecta y con correo sin confirmar muestra el mismo mensaje.
-- [ ] `forgot-form` muestra el mismo resultado para un correo con cuenta y otro sin ella, salvo `over_request_rate_limit`.
-- [ ] Una consulta SQL confirma que `anon` y `authenticated` no tienen privilegios sobre `signup_attempts` ni la política aplica a sus roles; si no, la migración los corrige.
+- [x] `/auth/confirm?...&next=/%09/evil.com`, `//evil.com`, `/\evil.com` y `https://evil.com` terminan en `/` y nunca fuera del origen.
+- [x] `next=/auth/restablecer` sigue funcionando en la recuperación de contraseña.
+- [x] Registrar un correo ya existente muestra la misma pantalla que un alta nueva y no contiene «ya está registrado».
+- [x] El login con contraseña incorrecta y con correo sin confirmar muestra el mismo mensaje.
+- [x] `forgot-form` muestra el mismo resultado para un correo con cuenta y otro sin ella, salvo `over_request_rate_limit`.
+- [x] Una consulta SQL confirma que `anon` y `authenticated` no tienen privilegios sobre `signup_attempts` ni la política aplica a sus roles; si no, la migración los corrige.
 - [ ] La API de Auth rechaza una contraseña de 7 caracteres y un `username` inválido.
-- [ ] El riesgo de fuerza bruta y el chequeo solo en cliente quedan escritos como aceptados en `CLAUDE.md`.
-- [ ] El checklist marca M1 y B1; el informe nuevo de `@security-auditor` no reporta M1 ni B1.
+- [x] El riesgo de fuerza bruta y el chequeo solo en cliente quedan escritos como aceptados en `CLAUDE.md`.
+- [x] El checklist marca M1 y B1; el informe nuevo de `@security-auditor` no reporta M1 ni B1.
 - [ ] Registro, login, OAuth, recuperación y guardado de puntuación siguen funcionando.
-- [ ] `npm run lint` y `npm run build` pasan.
+- [x] `npm run lint` y `npm run build` pasan.
 
 ---
 
