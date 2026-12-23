@@ -19,8 +19,10 @@ export function ForgotForm() {
       const { error } = await createClient().auth.resetPasswordForEmail(email, {
         redirectTo: `${location.origin}/auth/confirm?next=/auth/restablecer`,
       });
-      // Misma respuesta exista o no la cuenta; solo se informa del límite de envíos.
-      if (error?.code?.startsWith("over_")) setError(authMessage(error));
+      // Misma respuesta exista o no la cuenta; solo `over_request_rate_limit` (por IP) se muestra.
+      // `over_email_send_rate_limit` depende del correo y delataría que existe: se trata como enviado.
+      if (error?.code === "over_request_rate_limit")
+        setError(authMessage(error));
       else setSent(true);
     } catch {
       setError(authMessage({}));
