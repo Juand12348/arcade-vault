@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-/** Refresca la sesión de Supabase y redirige `/auth` a `/` si ya hay sesión. */
+/** Refresca la sesión, exige cuenta para jugar y saca de `/auth` a quien ya la tiene. */
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
 
@@ -31,10 +31,21 @@ export async function updateSession(request: NextRequest) {
 
   // Solo la página `/auth` exacta: `/auth/confirm`, `/auth/olvide` y
   // `/auth/restablecer` deben seguir accesibles (recuperación con sesión).
-  if (data?.claims && request.nextUrl.pathname === "/auth") {
-    const redirect = NextResponse.redirect(new URL("/", request.url));
+  const { pathname } = request.nextUrl;
+  // La redirección conserva las cookies que Supabase haya refrescado.
+  const redirectTo = (url: URL) => {
+    const redirect = NextResponse.redirect(url);
     response.cookies.getAll().forEach((c) => redirect.cookies.set(c));
     return redirect;
+  };
+
+  if (data?.claims && pathname === "/auth") {
+    return redirectTo(new URL("/", request.url));
+  }
+  if (!data?.claims && /^\/juegos\/[^/]+\/jugar\/?$/.test(pathname)) {
+    const login = new URL("/auth", request.url);
+    login.searchParams.set("next", pathname);
+    return redirectTo(login);
   }
 
   return response;

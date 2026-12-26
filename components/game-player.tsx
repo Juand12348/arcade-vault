@@ -110,7 +110,7 @@ export function GamePlayer({
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState(false);
-  // null = usar el nombre de la sesión (que se carga tras hidratar) o "INVITADO".
+  // null = usar el nombre de la sesión (que se carga tras hidratar) o "JUGADOR".
   const [edited, setEdited] = useState<string | null>(null);
   // null = el juego no emite ese dato y el HUD no lo muestra.
   const [lives, setLives] = useState<number | null>(
@@ -148,7 +148,7 @@ export function GamePlayer({
     }
   };
 
-  const name = edited ?? user?.name ?? "INVITADO";
+  const name = edited ?? user?.name ?? "JUGADOR";
   const Screen = SCREENS[game.id];
 
   // Se conservan las filas anteriores mientras se recarga tras guardar.
@@ -377,7 +377,7 @@ export function GamePlayer({
                 role="alert"
                 style={{ color: "var(--magenta, #ff2bd6)", fontSize: 12 }}
               >
-                ▸ NO SE PUDO GUARDAR. REVISA TU CONEXIÓN E INTÉNTALO DE NUEVO
+                ▸ NO SE PUDO GUARDAR. REVISA TU CONEXIÓN O VUELVE A INICIAR SESIÓN
               </div>
             )}
             <div className="actions">

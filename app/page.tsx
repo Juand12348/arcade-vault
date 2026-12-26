@@ -177,7 +177,7 @@ export default function Home() {
       <Reveal className="home-final">
         <h2 className="final-title pixel">¿LISTO PARA JUGAR?</h2>
         <Link href="/juegos" className="btn xl pulse final-cta">INSERTAR MONEDA →</Link>
-        <div className="final-tag">Gratis. Sin registro obligatorio. Empieza en segundos.</div>
+        <div className="final-tag">Gratis. Crea tu cuenta y empieza en segundos.</div>
       </Reveal>
     </div>
   );
