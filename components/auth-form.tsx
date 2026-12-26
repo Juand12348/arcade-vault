@@ -1,17 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useState, type SyntheticEvent } from "react";
 import { authMessage, OAUTH_ERROR } from "@/lib/auth-errors";
 import { isPwnedPassword, PWNED_MESSAGE } from "@/lib/pwned-password";
+import { safeNext } from "@/lib/safe-next";
 import { createClient } from "@/lib/supabase/client";
 
 const USERNAME_RE = /^[A-Z0-9_]{3,10}$/;
 
 export function AuthForm() {
-  const router = useRouter();
-  const errorParam = useSearchParams().get("error");
+  const params = useSearchParams();
+  const errorParam = params.get("error");
+  // Solo en manejadores de eventos: `location` no existe en el servidor.
+  const next = () => safeNext(params.get("next") ?? "/", location.origin);
+  const confirmUrl = () =>
+    `${location.origin}/auth/confirm?next=${encodeURIComponent(next())}`;
   const [tab, setTab] = useState<"in" | "up">("in");
   const [user, setUser] = useState("");
   const [pass, setPass] = useState("");
@@ -38,8 +43,8 @@ export function AuthForm() {
       password: pass,
     });
     if (error) return setError(authMessage(error));
-    router.push("/");
-    router.refresh();
+    // Carga completa: el router puede tener en caché la redirección a `/auth`.
+    location.assign(next());
   };
 
   const signUp = async () => {
@@ -65,7 +70,7 @@ export function AuthForm() {
       password: pass,
       options: {
         data: { username },
-        emailRedirectTo: `${location.origin}/auth/confirm?next=/`,
+        emailRedirectTo: confirmUrl(),
       },
     });
     // Correo ya registrado: misma pantalla que un alta nueva, para no revelar qué correos tienen cuenta.
@@ -83,7 +88,7 @@ export function AuthForm() {
     setOauth(provider);
     const { error } = await createClient().auth.signInWithOAuth({
       provider,
-      options: { redirectTo: `${location.origin}/auth/confirm?next=/` },
+      options: { redirectTo: confirmUrl() },
     });
     // Sin error el navegador ya está yendo al proveedor: el botón sigue deshabilitado.
     if (error) {
@@ -292,15 +297,6 @@ export function AuthForm() {
             )}
           </>
         )}
-
-        <button
-          type="button"
-          className="btn ghost"
-          style={{ width: "100%", marginTop: 10 }}
-          onClick={() => router.push("/")}
-        >
-          JUGAR COMO INVITADO
-        </button>
 
         <div
           style={{
